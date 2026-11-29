@@ -2,6 +2,19 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { AppShell } from "@/components/shared/app-shell";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat } from "@/lib/formatters";
@@ -63,8 +76,6 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
   const tercetakCount = transaksiList.filter((t) => t.status === "Tercetak" || t.status === "Siap Cetak").length;
 
   const [chartPeriod, setChartPeriod] = useState<"weekly" | "monthly">("weekly");
-  const [hoveredBucket, setHoveredBucket] = useState<string | null>(null);
-  const [pinnedBucket, setPinnedBucket] = useState<string | null>(null);
   const [selectedKarat, setSelectedKarat] = useState<string | null>(null);
   const [hoveredKarat, setHoveredKarat] = useState<string | null>(null);
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
@@ -503,167 +514,124 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
               </p>
             </div>
 
-            {/* Switch Rentang Waktu (1 Baris Rapi) */}
+            {/* Switch Rentang Waktu dengan Motion Shared Pill */}
             <div className="inline-flex items-center self-start sm:self-auto bg-[#F6F7F5] p-1 rounded-xl border border-[#E1E5E2] text-[11px] shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setChartPeriod("weekly");
-                  setHoveredBucket(null);
-                  setPinnedBucket(null);
-                }}
-                className={`px-3 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  chartPeriod === "weekly"
-                    ? "bg-white text-[#084530] shadow-2xs font-bold"
-                    : "text-[#5F6B65] hover:text-[#1B2420]"
-                }`}
-              >
-                8 Minggu
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setChartPeriod("monthly");
-                  setHoveredBucket(null);
-                  setPinnedBucket(null);
-                }}
-                className={`px-3 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  chartPeriod === "monthly"
-                    ? "bg-white text-[#084530] shadow-2xs font-bold"
-                    : "text-[#5F6B65] hover:text-[#1B2420]"
-                }`}
-              >
-                6 Bulan
-              </button>
-            </div>
-          </div>
-
-          {/* Area Diagram Batang — Skala Y Sejajar Persis dengan Track Batang */}
-          <div className="mt-8 flex gap-3 items-start">
-            {/* Label Sumbu Y tepat sejajar tinggi area batang (h-36) */}
-            <div className="flex flex-col justify-between h-36 mt-6 text-[10px] text-[#5F6B65] font-medium num text-right min-w-[52px] shrink-0">
-              <span>{chartData.maxTotal > 0 ? fmtShortRp(chartData.maxTotal) : "Rp 0"}</span>
-              <span>{chartData.maxTotal > 0 ? fmtShortRp(chartData.maxTotal / 2) : "-"}</span>
-              <span>Rp 0</span>
-            </div>
-
-            <div
-              onMouseLeave={() => setHoveredBucket(null)}
-              className={`flex-1 grid ${
-                chartPeriod === "weekly" ? "grid-cols-8" : "grid-cols-6"
-              } gap-2 sm:gap-3 relative`}
-            >
-              {/* Grid Garis Tipis tepat di belakang track batang (mt-6, h-36) */}
-              <div className="absolute inset-x-0 top-6 h-36 flex flex-col justify-between pointer-events-none opacity-35">
-                <div className="border-b border-dashed border-[#9AA5A0]" />
-                <div className="border-b border-dashed border-[#9AA5A0]" />
-                <div className="border-b border-[#9AA5A0]" />
-              </div>
-
-              {chartData.bars.map((bar, idx) => {
-                const isHovered = hoveredBucket === bar.key;
-                const isPinned = pinnedBucket === bar.key;
-                const isActive = isHovered || isPinned;
-                const tooltipAlign =
-                  idx === 0
-                    ? "left-0 translate-x-0"
-                    : idx === chartData.bars.length - 1
-                    ? "right-0 left-auto translate-x-0"
-                    : "left-1/2 -translate-x-1/2";
-                const arrowAlign =
-                  idx === 0
-                    ? "left-5"
-                    : idx === chartData.bars.length - 1
-                    ? "right-5 left-auto"
-                    : "left-1/2 -translate-x-1/2";
-
+              {(
+                [
+                  { id: "weekly", label: "8 Minggu" },
+                  { id: "monthly", label: "6 Bulan" },
+                ] as const
+              ).map((tab) => {
+                const isActive = chartPeriod === tab.id;
                 return (
                   <button
-                    key={bar.key}
+                    key={tab.id}
                     type="button"
-                    onMouseEnter={() => setHoveredBucket(bar.key)}
-                    onFocus={() => setHoveredBucket(bar.key)}
-                    onBlur={() => setHoveredBucket(null)}
-                    onClick={() =>
-                      setPinnedBucket((prev) => (prev === bar.key ? null : bar.key))
-                    }
-                    className="relative flex flex-col items-center group cursor-pointer z-10 focus:outline-none"
+                    onClick={() => setChartPeriod(tab.id)}
+                    className={`relative px-3 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
+                      isActive ? "text-[#084530] font-bold" : "text-[#5F6B65] hover:text-[#1B2420]"
+                    }`}
                   >
-                    {/* Floating Tooltip tepat di atas batang saat hover */}
-                    {isHovered && (
-                      <div
-                        className={`pointer-events-none absolute -top-11 ${tooltipAlign} z-30 whitespace-nowrap bg-[#084530] text-white px-2.5 py-1.5 rounded-lg shadow-lg border border-[#C9A227]/60 text-[10px] leading-tight text-left`}
-                      >
-                        <p className="font-bold text-[#C9A227]">{bar.rangeLabel}</p>
-                        <p className="font-extrabold num mt-0.5">
-                          {fmtRp(bar.total)} · {bar.tx} Akad
-                        </p>
-                        <span
-                          className={`absolute ${arrowAlign} -bottom-1 w-2 h-2 rotate-45 bg-[#084530] border-r border-b border-[#C9A227]/60`}
-                        />
-                      </div>
-                    )}
-
-                    {/* Angka Ringkas di Atas Track (tinggi fixed h-6) */}
-                    <div className="h-6 flex items-center justify-center">
-                      <span
-                        className={`text-[10px] font-bold num px-1.5 py-0.5 rounded transition-colors whitespace-nowrap ${
-                          isActive
-                            ? "bg-[#C9A227] text-[#084530]"
-                            : "text-[#5F6B65] group-hover:text-[#1B2420]"
-                        }`}
-                      >
-                        {bar.total > 0 ? fmtShortRp(bar.total).replace("Rp ", "") : "0"}
-                      </span>
-                    </div>
-
-                    {/* Track Batang (tinggi fixed h-36 sejajar persis sumbu Y) */}
-                    <div
-                      className={`w-full max-w-[44px] h-36 rounded-t-xl flex items-end overflow-hidden p-0.5 transition-colors ${
-                        isActive
-                          ? "bg-[#FBF3D6]/80 border border-[#C9A227]/60"
-                          : "bg-[#E6F2EC]/60 border border-[#0B5D3B]/10 group-hover:border-[#0B5D3B]/30"
-                      }`}
-                    >
-                      <div
-                        style={{ height: `${bar.pct}%` }}
-                        className={`w-full rounded-t-lg transition-all duration-200 ${
-                          isActive
-                            ? "bg-gradient-to-t from-[#B38F1E] to-[#E5C148]"
-                            : bar.peak
-                            ? "bg-gradient-to-t from-[#084530] to-[#0B5D3B]"
-                            : "bg-gradient-to-t from-[#0B5D3B]/65 to-[#0B5D3B] group-hover:from-[#0B5D3B] group-hover:to-[#084530]"
-                        }`}
+                    {isActive && (
+                      <motion.span
+                        layoutId="dashboardPeriodPill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 bg-white rounded-lg shadow-2xs"
                       />
-                    </div>
-
-                    {/* Label Periode di Bawah */}
-                    <span
-                      className={`mt-2 text-[11px] font-bold transition-colors whitespace-nowrap ${
-                        isActive ? "text-[#9A7812]" : "text-[#5F6B65] group-hover:text-[#1B2420]"
-                      }`}
-                    >
-                      {bar.shortLabel}
-                    </span>
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
+          {/* Shadcn Area Chart (Recharts) — Responsif, Crosshair Presisi & Anti Layout Shift */}
+          <div className="mt-6 h-[230px] w-full">
+            <ChartContainer
+              config={
+                {
+                  total: {
+                    label: "Realisasi Pencairan",
+                    color: "#0B5D3B",
+                  },
+                } satisfies ChartConfig
+              }
+              className="h-full w-full"
+            >
+              <AreaChart
+                data={chartData.bars}
+                margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
+              >
+                <defs>
+                  <linearGradient id="fillPencairan" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0B5D3B" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#0B5D3B" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E1E5E2" />
+                <XAxis
+                  dataKey="shortLabel"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  fontSize={11}
+                  fontWeight={600}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  width={60}
+                  fontSize={10}
+                  tickFormatter={(val: number) => (val > 0 ? fmtShortRp(val) : "Rp 0")}
+                />
+                <ChartTooltip
+                  cursor={{ stroke: "#0B5D3B", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload || payload.length === 0) return null;
+                    const data = payload[0].payload as {
+                      rangeLabel: string;
+                      total: number;
+                      tx: number;
+                    };
+                    return (
+                      <div className="rounded-xl bg-[#084530] text-white px-3.5 py-2 shadow-xl border border-[#C9A227]/60 text-xs">
+                        <p className="text-[11px] font-bold text-[#C9A227]">{data.rangeLabel}</p>
+                        <p className="text-sm font-extrabold num mt-0.5">{fmtRp(data.total)}</p>
+                        <p className="text-[11px] text-[#FBF3D6]/80 mt-0.5">
+                          {data.tx} Akad Pencairan
+                        </p>
+                      </div>
+                    );
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="total"
+                  stroke="#0B5D3B"
+                  strokeWidth={2.5}
+                  fill="url(#fillPencairan)"
+                  activeDot={{
+                    r: 5,
+                    fill: "#C9A227",
+                    stroke: "#084530",
+                    strokeWidth: 2,
+                  }}
+                />
+              </AreaChart>
+            </ChartContainer>
+          </div>
+
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5F6B65]">
             <div className="flex flex-wrap items-center gap-4">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0B5D3B]" />
-                Realisasi Reguler
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#084530]" />
-                Puncak Periode
+                Tren Pencairan Marhun Bih
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#C9A227]" />
-                Periode Dipilih
+                Titik Inspeksi Aktif
               </span>
             </div>
             <span className="font-semibold text-[#0B5D3B] num">
@@ -1007,10 +975,25 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
         </div>
       </div>
 
-      {/* MODAL PRATINJAU DETAIL TRANSAKSI */}
-      {selectedTx && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E1E5E2] shadow-2xl p-6 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      {/* MODAL PRATINJAU DETAIL TRANSAKSI (AnimatePresence) */}
+      <AnimatePresence>
+        {selectedTx && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setSelectedTx(null)}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white rounded-2xl border border-[#E1E5E2] shadow-2xl p-6 overflow-hidden"
+            >
             <div className="flex items-start justify-between border-b border-[#E1E5E2] pb-4">
               <div>
                 <span className="text-[11px] font-bold text-[#0B5D3B] bg-[#E6F2EC] px-2.5 py-0.5 rounded-full">
@@ -1099,9 +1082,10 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                   </button>
                 )}
               </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AppShell>
   );
 }

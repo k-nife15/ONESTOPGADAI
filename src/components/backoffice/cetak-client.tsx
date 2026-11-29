@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { AppShell } from "@/components/shared/app-shell";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat } from "@/lib/formatters";
@@ -363,52 +364,41 @@ export function CetakClient({
             </select>
           </div>
 
-          {/* Tab Jenis Dokumen */}
+          {/* Tab Jenis Dokumen dengan Motion Shared Pill */}
           <div className="md:col-span-7 bg-white p-2 rounded-xl border border-[#E1E5E2] flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveDoc("SBR")}
-              className={`flex-1 h-11 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeDoc === "SBR"
-                  ? "bg-[#0B5D3B] text-white shadow-xs"
-                  : "bg-[#F6F7F5] text-[#5F6B65] hover:text-[#1B2420]"
-              }`}
-            >
-              <FileText className="w-4 h-4" /> SBR Fisik A4
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveDoc("STIKER")}
-              className={`flex-1 h-11 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeDoc === "STIKER"
-                  ? "bg-[#0B5D3B] text-white shadow-xs"
-                  : "bg-[#F6F7F5] text-[#5F6B65] hover:text-[#1B2420]"
-              }`}
-            >
-              <Tag className="w-4 h-4" /> Stiker Kantong
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveDoc("NOTA")}
-              className={`flex-1 h-11 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeDoc === "NOTA"
-                  ? "bg-[#0B5D3B] text-white shadow-xs"
-                  : "bg-[#F6F7F5] text-[#5F6B65] hover:text-[#1B2420]"
-              }`}
-            >
-              <Receipt className="w-4 h-4" /> Nota Kasir
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveDoc("HITCEP")}
-              className={`flex-1 h-11 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeDoc === "HITCEP"
-                  ? "bg-[#0B5D3B] text-white shadow-xs"
-                  : "bg-[#F6F7F5] text-[#5F6B65] hover:text-[#1B2420]"
-              }`}
-            >
-              <FileSpreadsheet className="w-4 h-4" /> Lembar HITCEP
-            </button>
+            {(
+              [
+                { id: "SBR", label: "SBR Fisik 24,8×15,8", icon: FileText },
+                { id: "STIKER", label: "Stiker Kantong", icon: Tag },
+                { id: "NOTA", label: "Nota Transaksi", icon: Receipt },
+                { id: "HITCEP", label: "Lembar HITCEP", icon: FileSpreadsheet },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeDoc === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveDoc(tab.id)}
+                  className={`relative flex-1 h-11 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                    isActive
+                      ? "text-white"
+                      : "bg-[#F6F7F5] text-[#5F6B65] hover:text-[#1B2420]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="cetakDocTab"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 bg-[#0B5D3B] rounded-lg shadow-xs"
+                    />
+                  )}
+                  <Icon className="w-4 h-4 relative z-10" />
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
