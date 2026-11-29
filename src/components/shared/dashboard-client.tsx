@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/chart";
 import { AppShell } from "@/components/shared/app-shell";
 import { useAuth } from "@/lib/auth-context";
-import { fmtRp, fmtBerat } from "@/lib/formatters";
+import { fmtRp, fmtBerat, parseDateIndoOrIso } from "@/lib/formatters";
 import {
   FileText,
   Coins,
@@ -88,8 +88,8 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
     ) {
       return null;
     }
-    const due = new Date(tx.tanggalJatuhTempo);
-    if (Number.isNaN(due.getTime())) return null;
+    const due = parseDateIndoOrIso(tx.tanggalJatuhTempo);
+    if (!due) return null;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     due.setHours(0, 0, 0, 0);
@@ -103,8 +103,8 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
     today.setHours(0, 0, 0, 0);
     for (const tx of activeTransaksi) {
       if (tx.status === "Lunas" || tx.status === "Lelang") continue;
-      const due = new Date(tx.tanggalJatuhTempo);
-      if (Number.isNaN(due.getTime())) continue;
+      const due = parseDateIndoOrIso(tx.tanggalJatuhTempo);
+      if (!due) continue;
       due.setHours(0, 0, 0, 0);
       const diff = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
       if (diff < 0) overdue += 1;
@@ -216,8 +216,8 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
     }
 
     for (const tx of activeTransaksi) {
-      const akadDate = new Date(tx.tanggalAkad);
-      if (Number.isNaN(akadDate.getTime())) continue;
+      const akadDate = parseDateIndoOrIso(tx.tanggalAkad);
+      if (!akadDate) continue;
       const target = buckets.find((b) => akadDate >= b.start && akadDate <= b.end);
       if (target) {
         target.total += tx.marhunBih || 0;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { fmtRp } from "@/lib/formatters";
+import { fmtRp, formatDateIndo } from "@/lib/formatters";
 import { isWebhookAuthorized, normalizePhoneNumber } from "@/lib/wa-notifier";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,13 @@ export async function GET(request: Request) {
   try {
     const todayStr = getJakartaDateString(0);
     const h3Str = getJakartaDateString(3);
+    const todayIndo = formatDateIndo(new Date(`${todayStr}T00:00:00Z`));
+    const h3Indo = formatDateIndo(new Date(`${h3Str}T00:00:00Z`));
 
     const rows = await prisma.transaksiRahn.findMany({
       where: {
         status: { in: ["Siap Cetak", "Tercetak"] },
-        tanggalJatuhTempo: { in: [todayStr, h3Str] },
+        tanggalJatuhTempo: { in: [todayStr, h3Str, todayIndo, h3Indo] },
       },
       select: {
         sbr: true,
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
         const nomorHp = normalizePhoneNumber(tx.hp);
         if (!nomorHp) return null;
 
-        const isToday = tx.tanggalJatuhTempo === todayStr;
+        const isToday = tx.tanggalJatuhTempo === todayStr || tx.tanggalJatuhTempo === todayIndo;
         const reminderType = isToday ? "H-0" : "H-3";
         const waktuLabel = isToday ? "HARI INI" : "3 HARI LAGI";
 

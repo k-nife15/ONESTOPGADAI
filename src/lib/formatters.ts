@@ -38,65 +38,52 @@ export function formatNoWaLocal(value: string | null | undefined): string {
 }
 
 /**
- * Faktor konversi kemurnian karat ke desimal
+ * Harga STLE emas 24K default per gram
  */
-export const KARAT_FAKTOR: Record<string, number> = {
-  "24K": 0.999,
-  "23K": 0.958,
-  "22K": 0.916,
-  "21K": 0.875,
-  "20K": 0.833,
-  "18K": 0.750,
-  "17K": 0.708,
-  "16K": 0.666,
+export const DEFAULT_STLE = 1_350_000;
+
+const INDO_MONTH_MAP: Record<string, number> = {
+  jan: 0, januari: 0,
+  feb: 1, februari: 1,
+  mar: 2, maret: 2,
+  apr: 3, april: 3,
+  mei: 4, may: 4,
+  jun: 5, juni: 5,
+  jul: 6, juli: 6,
+  agu: 7, agt: 7, agustus: 7, aug: 7,
+  sep: 8, sept: 8, september: 8,
+  okt: 9, oktober: 9, oct: 9,
+  nov: 10, november: 10,
+  des: 11, desember: 11, dec: 11,
 };
 
 /**
- * Harga Pasar Standar (HPS) Emas per gram default (24K Murni)
+ * Parse tanggal dari format ISO (YYYY-MM-DD) atau format Indonesia ("29 Okt 2026").
  */
-export const DEFAULT_HPS_PER_GRAM = 1_350_000;
-export const DEFAULT_STLE = 1_350_000;
+export function parseDateIndoOrIso(dateStr?: string | null): Date | null {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+  if (!trimmed || trimmed === "-") return null;
 
-/**
- * Hitung taksiran satu item marhun emas
- */
-export function hitungTaksiranItem(
-  karat: string,
-  beratBersih: number,
-  hpsBase: number = DEFAULT_HPS_PER_GRAM
-): number {
-  const faktor = KARAT_FAKTOR[karat] || 0.833;
-  return Math.round(beratBersih * faktor * hpsBase);
-}
+  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
+  if (isoMatch) {
+    const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
 
-/**
- * Hitung rangkuman pembiayaan Rahn
- * - Plafon Maksimal: 60% dari total taksiran (standar konservatif syariah)
- * - Ujroh bulanan: kisaran 1.1% - 1.25% dari nilai taksiran per bulan
- * - Biaya Administrasi: 0.5% dari marhun bih
- */
-export function hitungPembiayaanRahn(
-  totalTaksiran: number,
-  marhunBihDimohon: number
-) {
-  const maxPinjaman60Persen = Math.round(totalTaksiran * 0.6);
-  const marhunBih = Math.min(marhunBihDimohon, totalTaksiran);
-  
-  // Ujroh 120 hari (~4 bulan) dihitung proporsional ~1% per bulan dari nilai taksiran
-  const ujrohBulanan = Math.round(totalTaksiran * 0.01);
-  const ujrohTotal = ujrohBulanan * 4; // 120 hari
-  
-  // Biaya administrasi & asuransi titipan
-  const biayaAdmin = Math.round(marhunBih * 0.005);
-  const nominalBersihDiterima = Math.max(0, marhunBih - biayaAdmin);
+  const indoMatch = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(trimmed);
+  if (indoMatch) {
+    const day = Number(indoMatch[1]);
+    const monthIdx = INDO_MONTH_MAP[indoMatch[2].toLowerCase()];
+    const year = Number(indoMatch[3]);
+    if (monthIdx !== undefined) {
+      const d = new Date(year, monthIdx, day);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+  }
 
-  return {
-    maxPinjaman: maxPinjaman60Persen,
-    marhunBih,
-    ujrohTotal,
-    biayaAdmin,
-    nominalBersihDiterima,
-  };
+  const fallback = new Date(trimmed);
+  return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
 
 /**
