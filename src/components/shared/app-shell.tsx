@@ -254,22 +254,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }`}
       >
         {/* Brand Block (64px height) */}
-        <div className="h-16 shrink-0 px-4 border-b border-white/10 flex items-center justify-between gap-2 bg-[#063525]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="h-16 shrink-0 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 bg-[#063525]">
+          <div className="flex items-center min-w-0 flex-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo-mitra-syariah-icon.png"
-              alt="Bank Mitra Syariah"
-              className="w-9 h-9 object-contain shrink-0 drop-shadow-[0_1px_3px_rgba(255,255,255,0.25)]"
+              src="/logo-one-stop-gadai.png"
+              alt="One Stop Gadai Emas Syariah — Bank Mitra Syariah"
+              className="h-11 w-auto max-w-full object-contain object-left"
             />
-            <div className="leading-tight min-w-0">
-              <span className="block font-extrabold text-[14px] tracking-tight text-white truncate">
-                ONE STOP GADAI
-              </span>
-              <span className="block text-[11px] text-[#FBF3D6]/80 font-medium truncate">
-                Bank Mitra Syariah
-              </span>
-            </div>
           </div>
           <button
             type="button"

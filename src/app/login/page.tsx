@@ -132,15 +132,11 @@ export default function LoginPage() {
         <div className="relative z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-mitra-syariah-icon.png"
-            alt="Bank Mitra Syariah"
-            className="w-14 h-14 object-contain mb-5 drop-shadow-[0_2px_6px_rgba(255,255,255,0.22)]"
+            src="/logo-one-stop-gadai.png"
+            alt="One Stop Gadai Emas Syariah — Bank Mitra Syariah"
+            className="w-full max-w-[390px] h-auto object-contain mb-4"
           />
-
-          <h1 className="text-3xl lg:text-[32px] font-extrabold tracking-tight leading-tight">
-            ONE STOP GADAI
-            <span className="block text-[#C9A227] mt-0.5">EMAS SYARIAH</span>
-          </h1>
+          <h1 className="sr-only">ONE STOP GADAI EMAS SYARIAH — Bank Mitra Syariah</h1>
 
           <p className="text-white/80 text-sm mt-3 leading-relaxed max-w-sm">
             Sistem Terpadu Penaksiran, Pemutusan, &amp; Pencetakan Dokumen Operasional
