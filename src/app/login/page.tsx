@@ -171,12 +171,15 @@ export default function LoginPage() {
                 </p>
               </div>
               <span
-                className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
                   isLiveGold
-                    ? "bg-[#2E7D32] text-white"
+                    ? "bg-[#DC2626] text-white"
                     : "bg-[#C9A227]/25 text-[#FBF3D6] border border-[#C9A227]/40"
                 }`}
               >
+                {isLiveGold && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                )}
                 {isLiveGold ? "Live" : "Referensi Harian"}
               </span>
             </div>
