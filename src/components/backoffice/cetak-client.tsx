@@ -301,19 +301,9 @@ export function CetakClient({
       <div className="noprint mb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E1E5E2] shadow-xs">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#5F6B65] mb-1">
-              <Link href="/dashboard" className="hover:text-[#0B5D3B] flex items-center gap-1">
-                <ArrowLeft className="w-3.5 h-3.5" /> Dashboard
-              </Link>
-              <span>/</span>
-              <span className="text-[#1B2420]">Studio Cetak Dokumen</span>
-            </div>
-            <h1 className="text-2xl font-extrabold text-[#1B2420]">
-              Studio Cetak Operasional Rahn
+            <h1 className="text-xl font-extrabold text-[#1B2420]">
+              Studio Cetak Dokumen
             </h1>
-            <p className="text-xs text-[#5F6B65] mt-0.5">
-              Cetak fisik Surat Bukti Rahn (SBR), Stiker Kantong Emas QR, Nota Pencairan, dan Rincian HITCEP.
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -437,7 +427,7 @@ export function CetakClient({
           <div className="space-y-3 print:space-y-0">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E1E5E2] noprint">
               <p className="text-[11px] text-[#5F6B65]">
-                Overlay presisi blangko resmi <b>SBR.png</b> (24,8cm × 15,8cm, margin 0) — mencakup SBR Utama, Slip Tengah Custody, dan Slip Pinggir Rahin.
+                Blangko SBR <b>24,8 × 15,8 cm</b> (margin 0)
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#084530] cursor-pointer select-none">

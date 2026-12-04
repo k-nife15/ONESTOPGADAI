@@ -576,22 +576,14 @@ export function UsersClient({
 
       <div className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-[#E1E5E2] shadow-xs">
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl font-extrabold text-[#1B2420]">
-                Manajemen User &amp; Peran Petugas (RBAC)
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E6F2EC] text-[#084530] text-[11px] font-bold border border-[#0B5D3B]/20">
-                Akses Khusus Admin IT
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[11px] font-bold border border-[#2E7D32]/25 inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse" />
-                {onlineCount} Petugas Online
-              </span>
-            </div>
-            <p className="text-xs text-[#5F6B65] mt-1">
-              Pengaturan akun petugas loket penaksir, pemutus akad pembiayaan, kasir back office, dan dewan pengawas.
-            </p>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl font-extrabold text-[#1B2420]">
+              Manajemen User
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-[11px] font-bold border border-[#2E7D32]/25 inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#2E7D32] animate-pulse" />
+              {onlineCount} Petugas Online
+            </span>
           </div>
 
           <button

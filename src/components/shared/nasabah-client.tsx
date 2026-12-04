@@ -230,14 +230,9 @@ export function NasabahClient({ initialNasabah }: { initialNasabah: NasabahWithT
     <AppShell>
       {/* HEADER PAGE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#1B2420] tracking-tight">
-            Master Data Nasabah (CIF)
-          </h2>
-          <p className="text-sm text-[#5F6B65] mt-1">
-            Direktori nasabah rahn — data identitas resmi, riwayat akad, dan plafon pinjaman.
-          </p>
-        </div>
+        <h2 className="text-xl font-extrabold text-[#1B2420] tracking-tight">
+          Master Data Nasabah (CIF)
+        </h2>
         <div className="flex items-center gap-3">
           {canEditNasabah && (
             <button

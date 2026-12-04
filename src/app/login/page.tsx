@@ -290,8 +290,8 @@ export default function LoginPage() {
             className="h-12 w-auto object-contain mb-5"
           />
           <h2 className="text-2xl font-bold text-[#1B2420]">Selamat Datang Kembali</h2>
-          <p className="text-sm text-[#5F6B65] mt-1.5 leading-relaxed">
-            Silakan masuk menggunakan kredensial petugas operasional yang telah terdaftar.
+          <p className="text-sm text-[#5F6B65] mt-1">
+            Masuk dengan NIP dan kata sandi Anda.
           </p>
 
           {error && (
@@ -390,13 +390,6 @@ export default function LoginPage() {
               {loggingIn ? "Memverifikasi..." : "Masuk Sistem"}
             </button>
           </form>
-
-          {/* Garis Pemisah */}
-          <div className="my-6 border-t border-[#E1E5E2]" />
-
-          <p className="text-[11px] text-[#5F6B65] text-center leading-normal pt-2 border-t border-[#E1E5E2]">
-            Masuk menggunakan Username / NIP unik dan kata sandi resmi Anda. Peran akses ditentukan otomatis oleh sistem.
-          </p>
         </div>
 
         {/* Footer Hak Cipta */}

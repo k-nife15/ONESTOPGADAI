@@ -252,17 +252,9 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
         {/* Header Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-[#E1E5E2] shadow-xs">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-[#1B2420]">
-                Buku Besar Rekap Gadai (Register db gadai)
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E6F2EC] text-[#084530] text-[11px] font-bold border border-[#0B5D3B]/20">
-                Live Core-DB
-              </span>
-            </div>
-            <p className="text-xs text-[#5F6B65] mt-1">
-              Data transaksi gadai emas yang telah terverifikasi dan dibukukan ke core banking dan buku besar perbankan.
-            </p>
+            <h1 className="text-xl font-extrabold text-[#1B2420]">
+              Rekap Buku Besar Gadai
+            </h1>
           </div>
 
           <div className="flex items-center gap-2.5">

@@ -366,14 +366,9 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
     <AppShell>
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#1B2420] tracking-tight">
-            Dashboard Operasional &amp; Portofolio Gadai
-          </h2>
-          <p className="text-sm text-[#5F6B65] mt-1">
-            Ringkasan portofolio pembiayaan emas dan antrean tugas operasional hari ini.
-          </p>
-        </div>
+        <h2 className="text-xl font-extrabold text-[#1B2420] tracking-tight">
+          Portofolio &amp; Antrean Hari Ini
+        </h2>
         <div className="flex items-center gap-3">
           {(user?.role === "PENAKSIR" || user?.role === "ADMIN_IT") && (
             <Link
@@ -467,7 +462,7 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
             {menungguPemutusCount}
           </p>
           <p className="text-[11px] text-[#5F6B65] mt-1">
-            Klik untuk filter antrean ini
+            Perlu otorisasi komite
           </p>
         </button>
 
@@ -654,9 +649,6 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                 Khazanah Bank
               </span>
             </div>
-            <p className="text-xs text-[#5F6B65] mt-1">
-              Klik karatase untuk memfilter tabel transaksi di bawah
-            </p>
 
             <div className="mt-3 flex items-baseline gap-1.5">
               <span className="text-3xl font-extrabold text-[#1B2420] num tracking-tight">
@@ -767,9 +759,6 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                 </button>
               )}
             </div>
-            <p className="text-xs text-[#5F6B65] mt-0.5">
-              Klik pada salah satu baris untuk melihat detail cepat berkas
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

@@ -40,6 +40,9 @@ prisma/*.db*
 # vercel
 .vercel
 
+# codegraph local index
+.codegraph/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

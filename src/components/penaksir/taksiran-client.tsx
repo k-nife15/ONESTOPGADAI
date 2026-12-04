@@ -22,7 +22,6 @@ import {
   CheckCircle2,
   ShieldAlert,
   ShieldCheck,
-  Calculator,
   Coins,
   Info,
   Check,
@@ -212,7 +211,7 @@ export function TaksiranClient({
       return false;
     }
     if (!selectedNasabah) {
-      setFormError("Silakan pilih nasabah terdaftar dari direktori CBS Pusat.");
+      setFormError("Pilih nasabah terdaftar terlebih dahulu.");
       return false;
     }
     if (keteranganGadai !== "Baru" && !selectedOldSbr) {
@@ -508,22 +507,11 @@ export function TaksiranClient({
         </div>
       )}
 
-      {/* HEADER PAGE DENGAN BADGE HITCEP RESMI */}
+      {/* HEADER PAGE */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-extrabold text-[#1B2420] tracking-tight">
-              Input Transaksi &amp; Taksiran Emas
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FBF3D6] text-[#7A6110] border border-[#C9A227]/40 flex items-center gap-1">
-              <Calculator className="w-3 h-3" />
-              Model HITCEP Baku
-            </span>
-          </div>
-          <p className="text-sm text-[#5F6B65] mt-1">
-            Kalkulasi akurat sesuai rumus STLE, Plafon 94%, Ujroh Berjenjang, PPAP Risiko, dan Wewenang Pemutus.
-          </p>
-        </div>
+        <h2 className="text-xl font-extrabold text-[#1B2420] tracking-tight">
+          Input Transaksi &amp; Taksiran Emas
+        </h2>
       </div>
 
       {/* NON-BLOCKING SUCCESS NOTIFICATION CARD */}
@@ -774,32 +762,26 @@ export function TaksiranClient({
                 </p>
               </div>
 
-              {/* Info Sinkronisasi CIF Pusat */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#E6F2EC] border border-[#0B5D3B]/20 text-xs">
-                <span className="text-[#084530] font-medium flex items-center gap-2">
-                  <Info className="w-4 h-4 text-[#0B5D3B] shrink-0" />
-                  Data Nasabah disinkronkan langsung dari Core Banking System (CBS) Pusat.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => router.refresh()}
-                  className="px-3 py-1 rounded-lg bg-[#0B5D3B] text-white text-[11px] font-bold hover:bg-[#084530] cursor-pointer"
-                >
-                  Segarkan CIF
-                </button>
-              </div>
-
               {/* Mode Pilih Nasabah Terdaftar */}
               <div className="space-y-3">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-[#5F6B65] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={nasabahQuery}
-                    onChange={(e) => setNasabahQuery(e.target.value)}
-                    placeholder="Ketik nama atau No. KTP nasabah..."
-                    className="w-full h-10 pl-10 pr-3 rounded-xl border border-[#E1E5E2] text-xs bg-white focus:outline-none focus:border-[#0B5D3B]"
-                  />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-[#5F6B65] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={nasabahQuery}
+                      onChange={(e) => setNasabahQuery(e.target.value)}
+                      placeholder="Ketik nama atau No. KTP nasabah..."
+                      className="w-full h-10 pl-10 pr-3 rounded-xl border border-[#E1E5E2] text-xs bg-white focus:outline-none focus:border-[#0B5D3B]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => router.refresh()}
+                    className="h-10 px-3 rounded-xl border border-[#E1E5E2] bg-white hover:bg-[#F6F7F5] text-xs font-semibold text-[#1B2420] shrink-0 transition-colors"
+                  >
+                    Segarkan CIF
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto">
@@ -1370,17 +1352,6 @@ export function TaksiranClient({
                   </div>
                   <p className="text-[11px] text-[#5F6B65] pt-1 border-t border-[#0B5D3B]/20">
                     Sisa pinjaman lama pada <b>{selectedOldSbr}</b> akan dilunasi dan digantikan dengan akad SBR baru ini.
-                  </p>
-                </div>
-              )}
-
-              {keteranganGadai === "Tebus Sebagian" && selectedOldSbr && (
-                <div className="p-4 rounded-xl bg-[#FFF8E1] border border-[#B7791F]/30 text-xs space-y-1.5 text-[#7A6110]">
-                  <p className="font-bold uppercase text-[11px] tracking-wider">
-                    Ketentuan Tebus Sebagian
-                  </p>
-                  <p>
-                    Silakan <b>hapus (ikon Hapus)</b> barang jaminan di Langkah 2 yang ditebus/diambil pulang oleh nasabah. Sisa barang yang tertinggal di tabel akan menjadi agunan baru untuk SBR ini.
                   </p>
                 </div>
               )}

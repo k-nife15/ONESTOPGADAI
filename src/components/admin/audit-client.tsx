@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/shared/app-shell";
 import {
   Search,
-  ShieldCheck,
   FileSpreadsheet,
   RefreshCw,
   Calendar,
@@ -88,17 +87,9 @@ export function AuditClient({ initialLogs }: { initialLogs: AuditLogItem[] }) {
       <div className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-[#E1E5E2] shadow-xs">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-[#1B2420]">
-                Jejak Audit Aktivitas (Audit Log Trail)
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#E6F2EC] text-[#084530] text-[11px] font-bold border border-[#0B5D3B]/20 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#0B5D3B]" /> Immutable Ledger
-              </span>
-            </div>
-            <p className="text-xs text-[#5F6B65] mt-1">
-              Catatan sistem permanen untuk seluruh aksi otorisasi, penaksiran, dan pencetakan dokumen rahn syariah.
-            </p>
+            <h1 className="text-xl font-extrabold text-[#1B2420]">
+              Audit Log
+            </h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
