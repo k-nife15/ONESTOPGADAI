@@ -133,10 +133,10 @@ export default function LoginPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-one-stop-gadai.png"
-            alt="One Stop Gadai Emas Syariah — Bank Mitra Syariah"
+            alt="One Stop Gadai — Bank Mitra Syariah"
             className="w-full max-w-[390px] h-auto object-contain mb-4"
           />
-          <h1 className="sr-only">ONE STOP GADAI EMAS SYARIAH — Bank Mitra Syariah</h1>
+          <h1 className="sr-only">ONE STOP GADAI — Bank Mitra Syariah</h1>
 
           <p className="text-white/80 text-sm mt-3 leading-relaxed max-w-sm">
             Sistem Terpadu Penaksiran, Pemutusan, &amp; Pencetakan Dokumen Operasional

@@ -259,7 +259,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-one-stop-gadai.png"
-              alt="One Stop Gadai Emas Syariah — Bank Mitra Syariah"
+              alt="One Stop Gadai — Bank Mitra Syariah"
               className="h-11 w-auto max-w-full object-contain object-left"
             />
           </div>
