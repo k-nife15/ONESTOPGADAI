@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -20,6 +20,7 @@ import {
   Menu,
   ArrowRight,
   CheckCircle2 as CheckCircleIcon,
+  Loader2,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { UserRole } from "@/lib/types";
@@ -123,7 +124,63 @@ interface AppNotificationItem {
   label: string;
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function TopProgressBar() {
+  return (
+    <span
+      aria-hidden="true"
+      className="fixed top-0 left-0 right-0 h-[3px] z-50 overflow-hidden bg-[#063525]/40 pointer-events-none noprint"
+    >
+      <span className="block h-full w-1/3 bg-[#C9A227] osg-loading-bar" />
+    </span>
+  );
+}
+
+function SidebarNavItemContent({
+  item,
+  isActive,
+  isRouteLoading,
+}: {
+  item: NavItem;
+  isActive: boolean;
+  isRouteLoading: boolean;
+}) {
+  const { pending } = useLinkStatus();
+  const Icon = item.icon;
+  const showSpinner = pending || (isActive && isRouteLoading);
+
+  return (
+    <>
+      {pending && <TopProgressBar />}
+      {(isActive || pending) && (
+        <span
+          className={`absolute left-0 top-2 bottom-2 w-1.5 rounded-r-md ${
+            pending ? "bg-[#FBF3D6] animate-pulse" : "bg-[#C9A227]"
+          }`}
+        />
+      )}
+      <Icon
+        className={`w-4 h-4 shrink-0 ${
+          isActive || pending ? "text-[#C9A227]" : "text-white/70"
+        }`}
+      />
+      <span className="truncate flex-1">{item.label}</span>
+      {showSpinner && (
+        <Loader2
+          aria-label="Memuat halaman"
+          className="w-3.5 h-3.5 shrink-0 animate-spin text-[#C9A227]"
+        />
+      )}
+    </>
+  );
+}
+
+export function AppShell({
+  children,
+  isRouteLoading = false,
+}: {
+  children: React.ReactNode;
+  isRouteLoading?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
@@ -239,6 +296,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex bg-[#F6F7F5] text-[#1B2420]">
+      {isRouteLoading && <TopProgressBar />}
       {/* MOBILE DRAWER BACKDROP */}
       {mobileNavOpen && (
         <div
@@ -276,7 +334,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Navigation Links */}
         <nav className="flex-1 min-h-0 p-3 space-y-1.5 overflow-y-auto">
           {visibleMenu.map((item) => {
-            const Icon = item.icon;
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
             return (
@@ -290,15 +347,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "text-white/75 hover:text-white hover:bg-white/10 font-medium"
                 }`}
               >
-                {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1.5 bg-[#C9A227] rounded-r-md" />
-                )}
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    isActive ? "text-[#C9A227]" : "text-white/70"
-                  }`}
+                <SidebarNavItemContent
+                  item={item}
+                  isActive={isActive}
+                  isRouteLoading={isRouteLoading}
                 />
-                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}

@@ -85,3 +85,16 @@ option {
     display: none !important;
   }
 }
+
+@keyframes osg-loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+.osg-loading-bar {
+  animation: osg-loading-bar 1.15s ease-in-out infinite;
+}
