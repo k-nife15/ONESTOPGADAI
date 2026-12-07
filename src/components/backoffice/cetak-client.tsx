@@ -438,7 +438,7 @@ export function CetakClient({
         )}
 
         {/* Selector Berkas & Mode Cetak */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
           {/* Pilih Transaksi */}
           <div className="md:col-span-5 bg-white p-3.5 rounded-xl border border-[#E1E5E2] space-y-2">
             <div className="flex items-center justify-between gap-2">
@@ -519,7 +519,11 @@ export function CetakClient({
           </div>
 
           {/* Tab Jenis Dokumen dengan Motion Shared Pill */}
-          <div className="md:col-span-7 bg-white p-2 rounded-xl border border-[#E1E5E2] flex items-center gap-1.5">
+          <div className="md:col-span-7 bg-white p-3.5 rounded-xl border border-[#E1E5E2] space-y-2">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6B65]">
+              Pilih Jenis Dokumen
+            </span>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
             {(
               [
                 { id: "SBR", label: "SBR Fisik 24,8×15,8", icon: FileText },
@@ -553,6 +557,7 @@ export function CetakClient({
                 </button>
               );
             })}
+            </div>
           </div>
         </div>
       </div>
