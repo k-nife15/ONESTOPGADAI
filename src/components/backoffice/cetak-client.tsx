@@ -25,6 +25,7 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowRight,
+  Search,
 } from "lucide-react";
 import {
   ISIAN_SBR,
@@ -244,8 +245,38 @@ export function CetakClient({
   };
   const [printing, setPrinting] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [sbrSearch, setSbrSearch] = useState("");
+  const pendingPrintCount = txList.filter(
+    (t) => t.status === "Disetujui Pemutus" || t.status === "Siap Cetak"
+  ).length;
+  const [sbrScope, setSbrScope] = useState<"ANTREAN" | "SEMUA">(() => {
+    const defaultTx = defaultSbr ? txList.find((t) => t.sbr === defaultSbr) : undefined;
+    if (defaultTx && defaultTx.status !== "Disetujui Pemutus" && defaultTx.status !== "Siap Cetak") {
+      return "SEMUA";
+    }
+    return pendingPrintCount > 0 ? "ANTREAN" : "SEMUA";
+  });
 
-  const currentTx = txList.find((t) => t.sbr === selectedSbr) || txList[0];
+  const filteredTxList = txList.filter((t) => {
+    const matchScope =
+      sbrScope === "SEMUA" ||
+      t.status === "Disetujui Pemutus" ||
+      t.status === "Siap Cetak";
+    if (!matchScope) return false;
+    const q = sbrSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      t.sbr.toLowerCase().includes(q) ||
+      t.nama.toLowerCase().includes(q) ||
+      (t.noAkad && t.noAkad.toLowerCase().includes(q))
+    );
+  });
+
+  const currentTx =
+    filteredTxList.find((t) => t.sbr === selectedSbr) ||
+    filteredTxList[0] ||
+    txList.find((t) => t.sbr === selectedSbr) ||
+    txList[0];
 
   const getPdfTarget = (): { node: HTMLDivElement | null; page: PdfPageSpec } => {
     switch (activeDoc) {
@@ -409,23 +440,81 @@ export function CetakClient({
         {/* Selector Berkas & Mode Cetak */}
         <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Pilih Transaksi */}
-          <div className="md:col-span-5 bg-white p-3.5 rounded-xl border border-[#E1E5E2]">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6B65] mb-1.5">
-              Pilih Transaksi / Nomor SBR
-            </label>
+          <div className="md:col-span-5 bg-white p-3.5 rounded-xl border border-[#E1E5E2] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5F6B65]">
+                Pilih Nomor SBR
+              </label>
+              <div className="inline-flex rounded-lg border border-[#E1E5E2] bg-[#F6F7F5] p-0.5 text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setSbrScope("ANTREAN")}
+                  className={`px-2 py-0.5 rounded-md cursor-pointer transition-colors ${
+                    sbrScope === "ANTREAN"
+                      ? "bg-[#0B5D3B] text-white"
+                      : "text-[#5F6B65] hover:text-[#1B2420]"
+                  }`}
+                >
+                  Perlu Dicetak ({pendingPrintCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSbrScope("SEMUA")}
+                  className={`px-2 py-0.5 rounded-md cursor-pointer transition-colors ${
+                    sbrScope === "SEMUA"
+                      ? "bg-[#0B5D3B] text-white"
+                      : "text-[#5F6B65] hover:text-[#1B2420]"
+                  }`}
+                >
+                  Semua ({txList.length})
+                </button>
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#5F6B65] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={sbrSearch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSbrSearch(val);
+                  const q = val.trim().toLowerCase();
+                  if (q) {
+                    const firstMatch = txList.find(
+                      (t) =>
+                        (sbrScope === "SEMUA" ||
+                          t.status === "Disetujui Pemutus" ||
+                          t.status === "Siap Cetak") &&
+                        (t.sbr.toLowerCase().includes(q) ||
+                          t.nama.toLowerCase().includes(q) ||
+                          (t.noAkad && t.noAkad.toLowerCase().includes(q)))
+                    );
+                    if (firstMatch) setSelectedSbr(firstMatch.sbr);
+                  }
+                }}
+                placeholder="Cari cepat No. SBR, Nama, atau No. Akad..."
+                className="w-full h-8 pl-8 pr-3 rounded-lg border border-[#E1E5E2] text-xs bg-[#F6F7F5]/60 focus:bg-white focus:outline-none focus:border-[#0B5D3B]"
+              />
+            </div>
+
             <select
-              value={selectedSbr}
+              value={currentTx?.sbr || ""}
               onChange={(e) => {
                 setSelectedSbr(e.target.value);
                 setPrintError(null);
               }}
-              className="w-full h-10 px-3 rounded-lg border border-[#E1E5E2] text-xs font-bold text-[#1B2420] bg-white focus:outline-none focus:border-[#0B5D3B]"
+              className="w-full h-9 px-3 rounded-lg border border-[#E1E5E2] text-xs font-bold text-[#1B2420] bg-white focus:outline-none focus:border-[#0B5D3B]"
             >
-              {txList.map((t) => (
-                <option key={t.sbr} value={t.sbr}>
-                  {t.sbr} — {t.nama} ({t.status})
-                </option>
-              ))}
+              {filteredTxList.length === 0 ? (
+                <option value="">Tidak ada berkas yang cocok</option>
+              ) : (
+                filteredTxList.map((t) => (
+                  <option key={t.sbr} value={t.sbr}>
+                    {t.sbr} — {t.nama} ({t.status === "Siap Cetak" ? "Catat Nomor SBR" : t.status})
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
