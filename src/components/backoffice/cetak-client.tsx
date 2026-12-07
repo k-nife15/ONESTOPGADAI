@@ -374,7 +374,7 @@ export function CetakClient({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#0B5D3B] bg-white hover:bg-[#E6F2EC] text-[#084530] font-bold text-xs shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <FileDown className="w-4 h-4 stroke-[2.2]" />
-              {exportingPdf ? "Membuat PDF..." : "Ekspor PDF"}
+              {exportingPdf ? "Membuat PDF..." : "Simpan PDF"}
             </button>
             <button
               type="button"
@@ -385,11 +385,16 @@ export function CetakClient({
                   currentTx.status !== "Siap Cetak" &&
                   currentTx.status !== "Tercetak")
               }
+              title={
+                currentTx.status === "Lunas"
+                  ? "Berkas Lunas hanya dapat diunduh lewat Simpan PDF"
+                  : "Cetak dokumen ke printer dan catat status cetak"
+              }
               onClick={handlePrint}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B5D3B] hover:bg-[#084530] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               <Printer className="w-4 h-4 stroke-[2.3]" />
-              {currentTx.status === "Tercetak" ? "Cetak Ulang (Ctrl+P)" : "Cetak Sekarang (Ctrl+P)"}
+              {currentTx.status === "Tercetak" ? "Print Ulang" : "Print ke Printer"}
             </button>
           </div>
         </div>

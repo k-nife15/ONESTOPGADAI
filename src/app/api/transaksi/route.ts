@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { notifyNasabahWa } from "@/lib/wa-notifier";
+import { requireSession } from "@/lib/session";
+import { DEFAULT_STLE } from "@/lib/formatters";
+import { hitungNtItem, kalkulasiHitcep } from "@/lib/hitcep";
 
 interface MarhunInput {
   jenis: string;
@@ -14,6 +17,8 @@ interface MarhunInput {
 }
 
 export async function GET() {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
   try {
     const transaksis = await prisma.transaksiRahn.findMany({
       include: { barang: true },
@@ -30,6 +35,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireSession(["PENAKSIR", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const {
@@ -43,9 +50,6 @@ export async function POST(request: Request) {
       noKontrak,
       barang,
       marhunBih,
-      ujroh,
-      biayaAdmin,
-      nominalBersih,
       tanggalAkad,
       tanggalJatuhTempo,
       keteranganGadai,
@@ -113,10 +117,33 @@ export async function POST(request: Request) {
       );
     }
 
-    // Hitung total berat & taksiran
-    const totalBeratKotor = barang.reduce((s: number, b: MarhunInput) => s + (b.beratKotor || 0), 0);
-    const totalBeratBersih = barang.reduce((s: number, b: MarhunInput) => s + (b.beratBersih || 0), 0);
-    const totalTaksiran = barang.reduce((s: number, b: MarhunInput) => s + (b.nilaiTaksiran || 0), 0);
+    // Hitung ulang nilai taksiran, ujroh, dan batas 94% di server dengan STLE resmi DB
+    const stleCfg = await prisma.systemConfig.findUnique({
+      where: { key: "STLE_PER_GRAM" },
+    });
+    const serverStle = stleCfg ? Number(stleCfg.value) || DEFAULT_STLE : DEFAULT_STLE;
+    const normalizedItems = (barang as MarhunInput[]).map((b) => {
+      const karatNum =
+        typeof b.karat === "number"
+          ? b.karat
+          : parseInt(String(b.karat).replace(/\D/g, ""), 10);
+      return {
+        ...b,
+        karatNum,
+        serverNt: hitungNtItem(karatNum, b.beratBersih, serverStle),
+      };
+    });
+    const hitcep = kalkulasiHitcep(
+      normalizedItems.map((b) => ({ karat: b.karatNum, berat: b.beratBersih })),
+      marhunBih,
+      serverStle
+    );
+    const totalBeratKotor = normalizedItems.reduce((s, b) => s + (b.beratKotor || 0), 0);
+    const totalBeratBersih = normalizedItems.reduce((s, b) => s + (b.beratBersih || 0), 0);
+    const serverCatatan =
+      !hitcep.isUpValid && (!catatan || !String(catatan).includes("MELEBIHI UP MAKS"))
+        ? `${catatan ? catatan + " | " : ""}[MELEBIHI UP MAKS 94%]`
+        : catatan || null;
 
     const createdTx = await prisma.$transaction(async (tx) => {
       const created = await tx.transaksiRahn.create({
@@ -131,32 +158,32 @@ export async function POST(request: Request) {
           noKontrak: noKontrak || null,
           totalBeratKotor,
           totalBeratBersih,
-          totalTaksiran,
+          totalTaksiran: hitcep.totalTaksiran,
           marhunBih,
-          ujroh: ujroh || 0,
-          biayaAdmin: biayaAdmin || 0,
-          nominalBersih: nominalBersih ?? Math.max(0, marhunBih - (biayaAdmin || 0)),
+          ujroh: hitcep.ujroh4Bulan,
+          biayaAdmin: hitcep.biayaAdmin,
+          nominalBersih: Math.max(0, marhunBih - hitcep.biayaAdmin),
           tanggalAkad,
           tanggalJatuhTempo,
           keteranganGadai: keteranganGadai || "Baru",
           akadAsal: akadAsal || null,
-          kantor: kantor || "Kantor Pusat Ponorogo",
-          petugasPenaksir: petugasPenaksir || "Ahmad Hidayat",
+          kantor: kantor || auth.user.branch || "Kantor Pusat Ponorogo",
+          petugasPenaksir: petugasPenaksir || auth.user.name || "Ahmad Hidayat",
           status: targetStatus,
-          catatan: catatan || null,
+          catatan: serverCatatan,
         },
       });
 
-      for (const b of barang as MarhunInput[]) {
+      for (const b of normalizedItems) {
         await tx.marhunItem.create({
           data: {
             sbr: created.sbr,
             jenis: b.jenis,
-            karat: typeof b.karat === "number" ? `${b.karat}K` : String(b.karat),
+            karat: `${b.karatNum}K`,
             jumlah: b.jumlah || 1,
             beratKotor: b.beratKotor,
             beratBersih: b.beratBersih,
-            nilaiTaksiran: b.nilaiTaksiran,
+            nilaiTaksiran: b.serverNt,
             keterangan: b.keterangan || b.kondisi || null,
           },
         });
@@ -186,6 +213,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const auth = await requireSession(["PENAKSIR", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const { searchParams } = new URL(request.url);
     const sbr = searchParams.get("sbr");
@@ -242,6 +271,8 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireSession(["PENAKSIR", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { sbr, action, user, alasan } = body;

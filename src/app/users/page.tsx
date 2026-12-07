@@ -3,13 +3,26 @@ import { prisma } from "@/lib/prisma";
 import { DEFAULT_STLE } from "@/lib/formatters";
 import { UsersClient } from "@/components/admin/users-client";
 import { RoleGate } from "@/components/shared/role-gate";
+import { requirePageSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function UsersPage() {
+  await requirePageSession();
   const [users, stleConfig] = await Promise.all([
     prisma.user.findMany({
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        role: true,
+        branch: true,
+        active: true,
+        lastSeenAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
       orderBy: { createdAt: "asc" },
     }),
     prisma.systemConfig.findUnique({

@@ -6,8 +6,11 @@ import {
   generateNoKontrakPermanen,
 } from "@/lib/formatters";
 import { notifyNasabahWa } from "@/lib/wa-notifier";
+import { requireSession } from "@/lib/session";
 
 export async function POST(request: Request) {
+  const auth = await requireSession(["BACK_OFFICE", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const {
@@ -100,6 +103,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireSession(["BACK_OFFICE", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { sbr, action, user, alasan } = body;

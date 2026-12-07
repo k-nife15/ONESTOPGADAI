@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,8 @@ function mapStatusToAction(status: string): { href: string; label: string } {
 }
 
 export async function GET(request: Request) {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
   try {
     const { searchParams } = new URL(request.url);
     const role = searchParams.get("role") || "PENAKSIR";

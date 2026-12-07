@@ -682,8 +682,8 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
                           {t.status === "Siap Cetak" ? "Catat Nomor SBR" : t.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {/* Opsi Khusus Status Draft (Penaksir / Admin IT) */}
                           {t.status === "Draft" && (user?.role === "PENAKSIR" || user?.role === "ADMIN_IT") && (
                             <>
@@ -692,7 +692,7 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
                                 disabled={loadingSbr === t.sbr}
                                 onClick={() => setActionModal({ type: "SUBMIT_DRAFT", sbr: t.sbr })}
                                 title="Kirim Draft ke Pemutus"
-                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white font-bold text-[11px] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 min-h-7 px-2.5 py-1 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white font-bold text-[11px] whitespace-nowrap transition-colors cursor-pointer"
                               >
                                 <Send className="w-3 h-3" /> Ajukan
                               </button>
@@ -736,9 +736,9 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
                                 disabled={loadingSbr === t.sbr}
                                 onClick={() => setConfirmModalTx(t)}
                                 title="SBR sudah ditandatangani nasabah, kirim ke Back Office"
-                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white font-bold text-[11px] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 min-h-7 px-2.5 py-1 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white font-bold text-[11px] whitespace-nowrap transition-colors cursor-pointer"
                               >
-                                <CheckCircle2 className="w-3 h-3" /> Sudah TTD → Ke BO
+                                <CheckCircle2 className="w-3 h-3" /> Sudah TTD · Kirim ke Back Office
                               </button>
                             </>
                           )}
@@ -779,7 +779,7 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
                             }
                             className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-[#0B5D3B] text-[#0B5D3B] hover:bg-[#0B5D3B] hover:text-white font-bold text-[11px] transition-colors"
                           >
-                            Buka
+                            Detail
                             <ArrowRight className="w-3 h-3" />
                           </Link>
                         </div>

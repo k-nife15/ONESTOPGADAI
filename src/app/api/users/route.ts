@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
+import { requireSession } from "@/lib/session";
 
 const ALLOWED_ROLES = ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"];
 
 export async function GET() {
+  const auth = await requireSession(["ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const users = await prisma.user.findMany({
       select: {
@@ -31,6 +34,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireSession(["ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { username, name, role, branch, password, actor } = body;
@@ -108,6 +113,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const auth = await requireSession(["ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { id, active, role, branch, name, newPassword, actor } = body;
@@ -187,6 +194,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const auth = await requireSession(["ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { id, actor, actorUsername } = body;

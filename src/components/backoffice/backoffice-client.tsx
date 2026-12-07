@@ -623,7 +623,7 @@ export function BackOfficeClient({
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[#1B2420] mb-1">
-                      Nomor Akad Resmi Perbankan Syariah (AKD) *
+                      Nomor Akad *
                     </label>
                     <input
                       type="text"
@@ -637,7 +637,7 @@ export function BackOfficeClient({
 
                   <div>
                     <label className="block text-xs font-bold text-[#1B2420] mb-1">
-                      Nomor Surat Bukti Gadai (SBG) *
+                      Nomor SBG *
                     </label>
                     <input
                       type="text"
@@ -651,7 +651,7 @@ export function BackOfficeClient({
 
                   <div>
                     <label className="block text-xs font-bold text-[#1B2420] mb-1">
-                      Nomor Kontrak Nasabah Permanen (CBS) *
+                      Nomor Kontrak *
                     </label>
                     <input
                       type="text"
@@ -687,7 +687,7 @@ export function BackOfficeClient({
                   >
                     <FileCheck2 className="w-4 h-4 stroke-[2.3]" />
                     {activeTx.status === "Menunggu Back Office"
-                      ? "Simpan Legalitas & Kirim Nomor ke Penaksir"
+                      ? "Simpan Nomor & Kirim ke Penaksir"
                       : `Status Saat Ini: ${activeTx.status}`}
                   </button>
 

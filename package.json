@@ -8,6 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/lib/__tests__/core.test.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:clean": "tsx prisma/clean.ts"
   },

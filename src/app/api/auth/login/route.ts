@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
+import {
+  createSessionToken,
+  getServerSession,
+  SESSION_COOKIE_NAME,
+} from "@/lib/session";
+import type { UserRole } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
@@ -65,16 +71,27 @@ export async function POST(request: Request) {
       data: { lastSeenAt: new Date() },
     });
 
-    return NextResponse.json({
+    const activeBranch = branch || dbUser.branch;
+    const sessionUser = {
+      id: dbUser.id,
+      username: dbUser.username,
+      name: dbUser.name,
+      role: dbUser.role as UserRole,
+      branch: activeBranch,
+    };
+
+    const res = NextResponse.json({
       success: true,
-      user: {
-        id: dbUser.id,
-        username: dbUser.username,
-        name: dbUser.name,
-        role: dbUser.role,
-        branch: branch || dbUser.branch,
-      },
+      user: sessionUser,
     });
+    res.cookies.set(SESSION_COOKIE_NAME, createSessionToken(sessionUser), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 12,
+    });
+    return res;
   } catch (error) {
     console.error("Gagal memproses login:", error);
     return NextResponse.json(
@@ -82,4 +99,24 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function GET() {
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ success: false, user: null }, { status: 401 });
+  }
+  return NextResponse.json({ success: true, user: session });
+}
+
+export async function DELETE() {
+  const res = NextResponse.json({ success: true });
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+  return res;
 }

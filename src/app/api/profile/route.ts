@@ -1,42 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { requireSession } from "@/lib/session";
 
 export async function PATCH(request: Request) {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const {
-      currentUsername,
       name,
       newUsername,
       currentPassword,
       newPassword,
     } = body;
 
-    const cleanCurrent = String(currentUsername || "").trim().toLowerCase();
-    if (!cleanCurrent) {
-      return NextResponse.json(
-        { success: false, error: "Identitas akun saat ini tidak ditemukan." },
-        { status: 400 }
-      );
-    }
-
-    let dbUser = await prisma.user.findUnique({
-      where: { username: cleanCurrent },
+    const dbUser = await prisma.user.findUnique({
+      where: { id: auth.user.id },
     });
-
-    if (!dbUser) {
-      const demoIdMap: Record<string, string> = {
-        "19940812.ahmad": "u-penaksir",
-        "19780410.arifin": "u-pemutus",
-        "19961120.rina": "u-backoffice",
-        "19900215.slamet": "u-admin",
-      };
-      const fallbackId = demoIdMap[cleanCurrent];
-      if (fallbackId) {
-        dbUser = await prisma.user.findUnique({ where: { id: fallbackId } });
-      }
-    }
 
     if (!dbUser) {
       return NextResponse.json(

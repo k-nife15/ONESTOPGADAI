@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { formatNoWaLocal } from "@/lib/formatters";
+import { requireSession } from "@/lib/session";
 
 export async function GET(request: Request) {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
   try {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get("q") || "";
@@ -42,6 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireSession(["PENAKSIR", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { nama, nik, hp, alamat, noRek } = body;
@@ -66,42 +71,54 @@ export async function POST(request: Request) {
       );
     }
 
-    // Generate No. CIF resmi 8 Digit unik (contoh: 01010388)
-    const existingRows = await prisma.nasabah.findMany({ select: { cif: true } });
-    const existingCifSet = new Set(existingRows.map((r) => r.cif));
-    let seqNum = existingRows.length + 393;
-    let newCif = `0101${String(seqNum).padStart(4, "0")}`;
-    while (existingCifSet.has(newCif)) {
-      seqNum += 1;
-      newCif = `0101${String(seqNum).padStart(4, "0")}`;
+    // Generate No. CIF resmi 8 Digit unik secara atomik di dalam transaksi (anti bentrok paralel)
+    const MAX_RETRIES = 5;
+    let created = null;
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        created = await prisma.$transaction(async (db) => {
+          const existingRows = await db.nasabah.findMany({ select: { cif: true } });
+          const existingCifSet = new Set(existingRows.map((r) => r.cif));
+          let seqNum = existingRows.length + 393 + attempt;
+          let newCif = `0101${String(seqNum).padStart(4, "0")}`;
+          while (existingCifSet.has(newCif)) {
+            seqNum += 1;
+            newCif = `0101${String(seqNum).padStart(4, "0")}`;
+          }
+          const newNoKontrak = `4420101${String(seqNum - 265).padStart(3, "0")}`;
+
+          const newNasabah = await db.nasabah.create({
+            data: {
+              cif: newCif,
+              nik,
+              nama,
+              hp: normalizedHp,
+              alamat,
+              noRek: noRek || null,
+              noKontrak: newNoKontrak,
+            },
+          });
+
+          await db.auditLog.create({
+            data: {
+              user: body.user || auth.user.name || "Petugas Loket",
+              role: "PENAKSIR",
+              action: "Tambah Nasabah CIF",
+              notes: `Pendaftaran nasabah baru ${nama} (CIF: ${newCif}, No. Kontrak: ${newNoKontrak}).`,
+            },
+          });
+
+          return newNasabah;
+        });
+        break;
+      } catch (err: unknown) {
+        const code = (err as { code?: string })?.code;
+        if (code === "P2002" && attempt < MAX_RETRIES - 1) {
+          continue;
+        }
+        throw err;
+      }
     }
-    // Generate No. Kontrak permanen 10 Digit CBS (contoh: 4420101123)
-    const newNoKontrak = `4420101${String(seqNum - 265).padStart(3, "0")}`;
-
-    const created = await prisma.$transaction(async (db) => {
-      const newNasabah = await db.nasabah.create({
-        data: {
-          cif: newCif,
-          nik,
-          nama,
-          hp: normalizedHp,
-          alamat,
-          noRek: noRek || null,
-          noKontrak: newNoKontrak,
-        },
-      });
-
-      await db.auditLog.create({
-        data: {
-          user: body.user || "Petugas Loket",
-          role: "PENAKSIR",
-          action: "Tambah Nasabah CIF",
-          notes: `Pendaftaran nasabah baru ${nama} (CIF: ${newCif}, No. Kontrak: ${newNoKontrak}).`,
-        },
-      });
-
-      return newNasabah;
-    });
 
     return NextResponse.json({ success: true, data: created });
   } catch (error) {
@@ -114,6 +131,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const auth = await requireSession(["PENAKSIR", "ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { cif, nama, hp, alamat, noRek } = body;

@@ -376,7 +376,7 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
               className="h-9 px-4 rounded-xl bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02] cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              + Input Gadai Baru
+              Input Gadai Baru
             </Link>
           )}
           {user?.role === "PEMUTUS" && (
@@ -716,8 +716,8 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 num">
-                      <span className="text-[#5F6B65] font-medium">{k.weight}</span>
+                    <div className="flex items-center gap-2.5 num shrink-0">
+                      <span className="text-[#5F6B65] font-medium whitespace-nowrap">{k.weight}</span>
                       <span className={`font-extrabold w-9 text-right text-sm ${k.text}`}>
                         {k.pct}%
                       </span>
@@ -864,10 +864,10 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                     : fmtBerat(tx.totalBeratBersih);
 
                 let actionHref = "/monitoring";
-                let actionLabel = "Lihat";
+                let actionLabel = "Detail";
                 if (tx.status === "Menunggu Pemutus") {
                   actionHref = "/pemutus";
-                  actionLabel = "Otorisasi";
+                  actionLabel = "Periksa & Setujui";
                 } else if (tx.status === "Siap Cetak" || tx.status === "Tercetak") {
                   actionHref = `/cetak?sbr=${encodeURIComponent(tx.sbr)}`;
                   actionLabel = "Cetak";

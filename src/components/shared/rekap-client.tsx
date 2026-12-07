@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
-import { fmtRp, fmtBerat } from "@/lib/formatters";
+import { fmtRp, fmtBerat, parseDateIndoOrIso } from "@/lib/formatters";
 import { CABANG_KANTOR } from "@/lib/types";
 import {
   FileSpreadsheet,
@@ -107,28 +107,8 @@ function getRekapStatusLunas(status: string): "Lunas" | "Belum Lunas" {
   return status === "Lunas" ? "Lunas" : "Belum Lunas";
 }
 
-const BULAN_INDEX: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  mei: 4,
-  jun: 5,
-  jul: 6,
-  agu: 7,
-  sep: 8,
-  okt: 9,
-  nov: 10,
-  des: 11,
-};
-
 function parseIndoDateMs(tanggal: string): number {
-  const parts = String(tanggal || "").trim().split(/\s+/);
-  if (parts.length < 3) return 0;
-  const day = Number(parts[0]) || 1;
-  const month = BULAN_INDEX[parts[1].slice(0, 3).toLowerCase()] ?? 0;
-  const year = Number(parts[2]) || 2026;
-  return new Date(year, month, day).getTime();
+  return parseDateIndoOrIso(tanggal)?.getTime() ?? 0;
 }
 
 function extractPeriodeBulan(tanggal: string): string {
@@ -313,8 +293,8 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
         </div>
 
         {/* Filter Ribbon */}
-        <div className="bg-white p-4 rounded-2xl border border-[#E1E5E2] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div className="relative sm:col-span-2 lg:col-span-1">
+        <div className="bg-white p-4 rounded-2xl border border-[#E1E5E2] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6B65]" />
             <input
               type="text"

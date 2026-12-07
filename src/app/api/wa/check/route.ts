@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { checkWhatsAppRegistered } from "@/lib/wa-notifier";
+import { requireSession } from "@/lib/session";
 
 export async function POST(request: Request) {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const phone = String(body?.phone || "").trim();

@@ -624,7 +624,7 @@ export function TaksiranClient({
                   onClick={() => setActiveConfirmTx(tx)}
                   className="h-8 px-3 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white text-[11px] font-bold shrink-0 cursor-pointer"
                 >
-                  Sudah TTD → Ke BO
+                  Sudah TTD · Kirim ke Back Office
                 </button>
               </div>
             ))}
@@ -780,7 +780,7 @@ export function TaksiranClient({
                     onClick={() => router.refresh()}
                     className="h-10 px-3 rounded-xl border border-[#E1E5E2] bg-white hover:bg-[#F6F7F5] text-xs font-semibold text-[#1B2420] shrink-0 transition-colors"
                   >
-                    Segarkan CIF
+                    Muat Ulang Nasabah
                   </button>
                 </div>
 
@@ -948,6 +948,15 @@ export function TaksiranClient({
                 </div>
               )}
 
+              {keteranganGadai === "Perpanjangan" && (
+                <div className="p-3 rounded-xl bg-[#E3F0FB] border border-[#1E6FB8]/30 text-xs text-[#1E6FB8] font-semibold flex items-center gap-2">
+                  <Info className="w-4 h-4 shrink-0" />
+                  <span>
+                    Mode Perpanjangan: daftar barang dikunci mengikuti akad sebelumnya dan tidak dapat diubah.
+                  </span>
+                </div>
+              )}
+
               {/* Tabel Daftar Barang Jaminan (Jika Perpanjangan, Read-Only; Jika Baru/Topup, Editable) */}
               <div className="space-y-3">
                 {items.map((it, idx) => (
@@ -981,7 +990,7 @@ export function TaksiranClient({
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
                       {/* Jenis Perhiasan */}
-                      <div className="sm:col-span-3">
+                      <div className="sm:col-span-6">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Jenis Perhiasan <span className="text-[#C62828]">*</span>
                         </label>
@@ -996,7 +1005,7 @@ export function TaksiranClient({
                       </div>
 
                       {/* Jumlah Unit (Pcs) */}
-                      <div className="sm:col-span-1">
+                      <div className="sm:col-span-2">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Qty
                         </label>
@@ -1013,7 +1022,7 @@ export function TaksiranClient({
                       </div>
 
                       {/* Kadar Karat */}
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-4">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Kadar Karat (K) <span className="text-[#C62828]">*</span>
                         </label>
@@ -1044,7 +1053,7 @@ export function TaksiranClient({
                       </div>
 
                       {/* Berat Kotor */}
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-3">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Kotor (g)
                         </label>
@@ -1062,7 +1071,7 @@ export function TaksiranClient({
                       </div>
 
                       {/* Berat Bersih */}
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-3">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Bersih (g)
                         </label>
@@ -1080,7 +1089,7 @@ export function TaksiranClient({
                       </div>
 
                       {/* Nilai Taksiran Item */}
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-6">
                         <label className="block font-bold text-[#1B2420] mb-1">
                           Nilai Taksir (NT)
                         </label>
@@ -1153,17 +1162,26 @@ export function TaksiranClient({
             <div className="space-y-5">
               <div className="border-b border-[#E1E5E2] pb-3">
                 <h3 className="text-base font-bold text-[#1B2420]">
-                  Langkah 3: Kalkulasi HITCEP &amp; Evaluasi Risiko Akad
+                  Langkah 3: Tentukan Pinjaman &amp; Ajukan
                 </h3>
                 <p className="text-xs text-[#5F6B65] mt-0.5">
-                  Menerapkan UP Maks 94%, Ujroh Berjenjang 4 Bulan, Cadangan PPAP 85%, dan Uji Wewenang Pemutus.
+                  Isi nominal pinjaman yang dimohon nasabah (maksimal 94% dari nilai taksiran).
                 </p>
               </div>
 
+              {keteranganGadai === "Perpanjangan" && (
+                <div className="p-3 rounded-xl bg-[#E3F0FB] border border-[#1E6FB8]/30 text-xs text-[#1E6FB8] font-semibold flex items-center gap-2">
+                  <Info className="w-4 h-4 shrink-0" />
+                  <span>
+                    Mode Perpanjangan: nominal pokok pinjaman dikunci sama dengan berkas SBR lama.
+                  </span>
+                </div>
+              )}
+
               {/* Rincian Parameter Taksiran & UP Maks (Rumus 2) */}
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-[#F6F7F5] border border-[#E1E5E2]">
-                  <span className="text-[#5F6B65]">Total Nilai Taksiran (NT):</span>
+                  <span className="text-[#5F6B65]">Total Nilai Emas (Taksiran):</span>
                   <p className="text-lg font-extrabold text-[#1B2420] num mt-0.5">
                     {fmtRp(hitcep.totalTaksiran)}
                   </p>
@@ -1172,11 +1190,11 @@ export function TaksiranClient({
                   </p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#E6F2EC] border border-[#0B5D3B]/20">
-                  <span className="text-[#0B5D3B] font-bold">Maksimum Plafond / UP Maks (94%):</span>
+                  <span className="text-[#0B5D3B] font-bold">Maksimal Pinjaman (94%):</span>
                   <p className="text-lg font-extrabold text-[#0B5D3B] num mt-0.5">
                     {fmtRp(hitcep.upMaks)}
                   </p>
-                  <p className="text-[11px] text-[#084530]">Safety Net Manrisk 94%</p>
+                  <p className="text-[11px] text-[#084530]">Batas aman pencairan</p>
                 </div>
               </div>
 
@@ -1184,12 +1202,12 @@ export function TaksiranClient({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-bold text-[#1B2420]">
-                    Uang Pinjaman Dimohon (UP Kewenangan) <span className="text-[#C62828]">*</span>
+                    Pinjaman Dimohon Nasabah <span className="text-[#C62828]">*</span>
                   </label>
                   {!hitcep.isUpValid && (
                     <span className="text-xs font-bold text-[#C62828] flex items-center gap-1">
                       <AlertTriangle className="w-3.5 h-3.5" />
-                      Melebihi UP Maks 94%!
+                      Melebihi batas maksimal 94%!
                     </span>
                   )}
                 </div>
@@ -1218,73 +1236,73 @@ export function TaksiranClient({
                       onClick={() => setPinjamanDimohon(hitcep.upMaks)}
                       className="text-[#0B5D3B] font-bold hover:underline cursor-pointer text-[11px]"
                     >
-                      Gunakan UP Maks (94%)
+                      Pakai Pinjaman Maksimal
                     </button>
                   )}
                 </div>
-                {keteranganGadai === "Perpanjangan" && (
-                  <p className="text-[11px] text-[#5F6B65] mt-1 flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-[#5F6B65] shrink-0" />
-                    <span>Pada akad Perpanjangan, pokok pinjaman dikunci sama persis dengan SBR lama.</span>
-                  </p>
-                )}
               </div>
 
-              {/* KARTU EVALUASI PPAP & WEWENANG PEMUTUS (RUMUS 5 & 6) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {/* Evaluasi PPAP */}
-                <div className="p-3.5 rounded-xl border border-[#E1E5E2] bg-[#F6F7F5] space-y-1">
-                  <span className="font-bold text-[#1B2420] flex items-center gap-1.5">
-                    {hitcep.isPpapCovered ? (
-                      <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
-                    ) : (
-                      <ShieldAlert className="w-4 h-4 text-[#C62828]" />
-                    )}
-                    Evaluasi Cadangan PPAP (85% NT)
-                  </span>
-                  <p className="text-[#5F6B65]">
-                    Taksiran 85%: <b className="text-[#1B2420] num">{fmtRp(hitcep.taksiran85Persen)}</b>
-                  </p>
-                  <p className="text-[#5F6B65]">
-                    Selisih PPAP:{" "}
-                    <b className={hitcep.isPpapCovered ? "text-[#2E7D32] num" : "text-[#C62828] num"}>
-                      {fmtRp(hitcep.selisihPpap)}
-                    </b>
-                  </p>
-                  <p className="text-[10px] text-[#5F6B65] flex items-center gap-1">
-                    {hitcep.isPpapCovered ? (
-                      <>
-                        <Check className="w-3 h-3 text-[#2E7D32] shrink-0" />
-                        <span>Cadangan agunan mencukupi jika terjadi penurunan harga emas 15%.</span>
-                      </>
-                    ) : (
-                      <>
-                        <AlertTriangle className="w-3 h-3 text-[#C62828] shrink-0" />
-                        <span>Risiko agunan: Selisih PPAP negatif.</span>
-                      </>
-                    )}
-                  </p>
-                </div>
+              {/* KARTU EVALUASI PPAP & WEWENANG PEMUTUS (DILIPAT AGAR LAYAR BERSIH UNTUK AWAM) */}
+              <details className="rounded-xl border border-[#E1E5E2] bg-[#F6F7F5]/60 p-3.5 text-xs">
+                <summary className="cursor-pointer font-bold text-[#084530] select-none flex items-center justify-between">
+                  <span>Lihat Rincian Perhitungan &amp; Wewenang ({hitcep.wewenangPemutus})</span>
+                  <span className="text-[11px] font-semibold text-[#5F6B65]">PPAP 85% &amp; Komite</span>
+                </summary>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                  {/* Evaluasi PPAP */}
+                  <div className="p-3.5 rounded-xl border border-[#E1E5E2] bg-white space-y-1">
+                    <span className="font-bold text-[#1B2420] flex items-center gap-1.5">
+                      {hitcep.isPpapCovered ? (
+                        <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
+                      ) : (
+                        <ShieldAlert className="w-4 h-4 text-[#C62828]" />
+                      )}
+                      Evaluasi Cadangan PPAP (85% NT)
+                    </span>
+                    <p className="text-[#5F6B65]">
+                      Taksiran 85%: <b className="text-[#1B2420] num">{fmtRp(hitcep.taksiran85Persen)}</b>
+                    </p>
+                    <p className="text-[#5F6B65]">
+                      Selisih PPAP:{" "}
+                      <b className={hitcep.isPpapCovered ? "text-[#2E7D32] num" : "text-[#C62828] num"}>
+                        {fmtRp(hitcep.selisihPpap)}
+                      </b>
+                    </p>
+                    <p className="text-[10px] text-[#5F6B65] flex items-center gap-1">
+                      {hitcep.isPpapCovered ? (
+                        <>
+                          <Check className="w-3 h-3 text-[#2E7D32] shrink-0" />
+                          <span>Cadangan agunan mencukupi jika harga emas turun 15%.</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="w-3 h-3 text-[#C62828] shrink-0" />
+                          <span>Risiko agunan: Selisih PPAP negatif.</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
 
-                {/* Wewenang Pemutus Kredit */}
-                <div className="p-3.5 rounded-xl border border-[#C9A227]/40 bg-[#FBF3D6]/60 space-y-1">
-                  <span className="font-bold text-[#7A6110] block">
-                    Penentuan Wewenang Pemutus Kredit
-                  </span>
-                  <p className="text-base font-extrabold text-[#084530]">
-                    {hitcep.wewenangPemutus}
-                  </p>
-                  <p className="text-[10px] text-[#7A6110]">
-                    {hitcep.wewenangPemutus === "Kabag Marketing"
-                      ? "Plafond 500 rb – 50 Juta (Wewenang Kabag Marketing)"
-                      : hitcep.wewenangPemutus === "Kabag Mkt + Dir. Bisnis"
-                      ? "Plafond > 50 Jt – 100 Juta (Wewenang Kabag Mkt & Dir. Bisnis)"
-                      : pinjamanDimohon > 250_000_000
-                      ? "Plafond > 250 Juta (Melebihi batas komite 250 Jt — butuh persetujuan khusus Dekom)"
-                      : "Plafond > 100 Jt – 250 Juta (Wewenang Kabag Mkt, Dir. Bisnis & Dekom)"}
-                  </p>
+                  {/* Wewenang Pemutus Kredit */}
+                  <div className="p-3.5 rounded-xl border border-[#C9A227]/40 bg-[#FBF3D6]/60 space-y-1">
+                    <span className="font-bold text-[#7A6110] block">
+                      Wewenang Pemutus Kredit
+                    </span>
+                    <p className="text-base font-extrabold text-[#084530]">
+                      {hitcep.wewenangPemutus}
+                    </p>
+                    <p className="text-[10px] text-[#7A6110]">
+                      {hitcep.wewenangPemutus === "Kabag Marketing"
+                        ? "Plafond 500 rb – 50 Juta (Kabag Marketing)"
+                        : hitcep.wewenangPemutus === "Kabag Mkt + Dir. Bisnis"
+                        ? "Plafond > 50 Jt – 100 Juta (Kabag Mkt & Dir. Bisnis)"
+                        : pinjamanDimohon > 250_000_000
+                        ? "Plafond > 250 Juta (Butuh persetujuan khusus Dekom)"
+                        : "Plafond > 100 Jt – 250 Juta (Kabag Mkt, Dir. Bisnis & Dekom)"}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </details>
 
               {/* Informasi Keterangan Gadai & Waktu */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

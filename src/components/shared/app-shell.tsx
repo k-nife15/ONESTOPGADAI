@@ -44,7 +44,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "nasabah",
-    label: "Master Data Nasabah (CIF)",
+    label: "Data Nasabah",
     href: "/nasabah",
     icon: Users,
     roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
@@ -86,21 +86,21 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "rekap",
-    label: "Rekap Buku Besar (db gadai)",
+    label: "Rekap Data Gadai",
     href: "/rekap",
     icon: BookOpen,
     roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
   },
   {
     id: "users",
-    label: "Manajemen User (RBAC)",
+    label: "Kelola Akun Petugas",
     href: "/users",
     icon: UserCog,
     roles: ["ADMIN_IT"],
   },
   {
     id: "audit",
-    label: "Audit Log Aktivitas",
+    label: "Catatan Aktivitas",
     href: "/audit",
     icon: History,
     roles: ["ADMIN_IT"],
@@ -284,12 +284,13 @@ export function AppShell({
 
   const visibleMenu = NAV_ITEMS.filter((it) => it.roles.includes(user.role));
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     void fetch("/api/auth/heartbeat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: user.username, offline: true }),
+      body: JSON.stringify({ offline: true }),
     }).catch(() => {});
+    await fetch("/api/auth/login", { method: "DELETE" }).catch(() => {});
     logout();
     router.push("/login");
   };

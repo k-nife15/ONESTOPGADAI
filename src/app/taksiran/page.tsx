@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { DEFAULT_STLE } from "@/lib/formatters";
 import { TaksiranClient } from "@/components/penaksir/taksiran-client";
 import { RoleGate } from "@/components/shared/role-gate";
+import { requirePageSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,6 +13,7 @@ export default async function TaksiranPage({
 }: {
   searchParams: Promise<{ cif?: string }>;
 }) {
+  await requirePageSession();
   const { cif: targetCif } = await searchParams;
 
   const [nasabahs, existingSbrRows, pendingConfirm, stleConfig] = await Promise.all([

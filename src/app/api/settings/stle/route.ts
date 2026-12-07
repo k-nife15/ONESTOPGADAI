@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_STLE } from "@/lib/formatters";
+import { requireSession } from "@/lib/session";
 
 const STLE_KEY = "STLE_PER_GRAM";
 
 export async function GET() {
+  const auth = await requireSession();
+  if (!auth.ok) return auth.response;
   try {
     const config = await prisma.systemConfig.findUnique({
       where: { key: STLE_KEY },
@@ -23,6 +26,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const auth = await requireSession(["ADMIN_IT"]);
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const { stle, actor } = body;
