@@ -17,7 +17,7 @@ export interface NotificationItem {
 function mapStatusToAction(status: string): { href: string; label: string } {
   switch (status) {
     case "Menunggu Pemutus":
-      return { href: "/pemutus", label: "Perlu Otorisasi Pemutus" };
+      return { href: "/pemutus", label: "Perlu Persetujuan Pemutus" };
     case "Disetujui Pemutus":
       return { href: "/monitoring", label: "Disetujui — Cetak SBR & TTD Nasabah" };
     case "Menunggu Back Office":

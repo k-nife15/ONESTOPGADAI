@@ -189,6 +189,10 @@ export function AppShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
   const [notifItems, setNotifItems] = useState<AppNotificationItem[]>([]);
+  const [notifToast, setNotifToast] = useState<{
+    count: number;
+    latest: AppNotificationItem;
+  } | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
@@ -234,18 +238,28 @@ export function AppShell({
         const data = await res.json();
         if (!active || !data.success) return;
 
+        const items: AppNotificationItem[] = data.items || [];
         setNotifCount(data.count || 0);
-        setNotifItems(data.items || []);
+        setNotifItems(items);
 
-        if (
-          (user.role === "PEMUTUS" || user.role === "BACK_OFFICE") &&
-          (data.count || 0) > 0 &&
-          typeof window !== "undefined"
-        ) {
-          const shownKey = `osg_notif_shown_${user.role}`;
-          if (!sessionStorage.getItem(shownKey)) {
-            sessionStorage.setItem(shownKey, "1");
-            setNotifOpen(true);
+        if (items.length > 0 && typeof window !== "undefined") {
+          const seenKey = `osg_notif_seen_${user.role}_${user.username || "default"}`;
+          let seenList: string[] = [];
+          try {
+            seenList = JSON.parse(sessionStorage.getItem(seenKey) || "[]");
+            if (!Array.isArray(seenList)) seenList = [];
+          } catch {
+            seenList = [];
+          }
+          const seenSet = new Set(seenList);
+          const newItems = items.filter((it) => !seenSet.has(`${it.sbr}:${it.status}`));
+
+          if (newItems.length > 0) {
+            const nextSeen = Array.from(
+              new Set([...seenList, ...items.map((it) => `${it.sbr}:${it.status}`)])
+            ).slice(-100);
+            sessionStorage.setItem(seenKey, JSON.stringify(nextSeen));
+            setNotifToast({ count: newItems.length, latest: newItems[0] });
           }
         }
       } catch {
@@ -257,12 +271,24 @@ export function AppShell({
     const handleRefresh = () => {
       loadNotifications();
     };
+    const pollTimer = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        loadNotifications();
+      }
+    }, 25_000);
     window.addEventListener("osg:refresh-notifications", handleRefresh);
     return () => {
       active = false;
+      clearInterval(pollTimer);
       window.removeEventListener("osg:refresh-notifications", handleRefresh);
     };
-  }, [user.role, user.branch, user.name, pathname]);
+  }, [user.role, user.branch, user.name, user.username, pathname]);
+
+  useEffect(() => {
+    if (!notifToast) return;
+    const t = setTimeout(() => setNotifToast(null), 9000);
+    return () => clearTimeout(t);
+  }, [notifToast]);
 
   useEffect(() => {
     if (!user.username) return;
@@ -543,6 +569,74 @@ export function AppShell({
           {children}
         </main>
       </div>
+
+      {/* FLOATING TOAST NOTIFIKASI BARU UNTUK SEMUA ROLE */}
+      {notifToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-white border-2 border-[#C9A227] shadow-2xl overflow-hidden noprint"
+        >
+          <div className="px-4 py-2.5 bg-[#084530] text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-[#C9A227] animate-bounce" />
+              <span className="text-xs font-extrabold">
+                Pemberitahuan Baru ({notifToast.count})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotifToast(null)}
+              aria-label="Tutup pemberitahuan"
+              className="text-white/75 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="p-3.5 space-y-2.5">
+            <div className="text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-extrabold text-[#084530]">
+                  {notifToast.latest.sbr}
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-[#FBF3D6] text-[#7A6110] text-[10px] font-bold">
+                  {notifToast.latest.label}
+                </span>
+              </div>
+              <p className="font-bold text-[#1B2420] mt-1 truncate">
+                {notifToast.latest.nama}
+              </p>
+              <p className="text-[11px] text-[#5F6B65] num">
+                Pinjaman: {fmtRp(notifToast.latest.marhunBih)} · {notifToast.latest.tanggalAkad}
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifToast(null);
+                  setNotifOpen(true);
+                }}
+                className="h-8 px-3 rounded-lg border border-[#E1E5E2] text-[11px] font-bold text-[#5F6B65] hover:bg-[#F6F7F5] cursor-pointer"
+              >
+                Lihat Semua
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = notifToast.latest.href;
+                  setNotifToast(null);
+                  router.push(target);
+                }}
+                className="h-8 px-3 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                Buka
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
