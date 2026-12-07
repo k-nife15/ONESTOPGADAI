@@ -58,6 +58,7 @@ const EXCEL_REKAP_HEADERS = [
   "JANGKA WAKTU",
   "TANGGAL JATUH TEMPO",
   "KELOLAAN",
+  "PENAKSIR",
   "KETERANGAN",
   "KETERANGAN BARANG",
   "KARAT",
@@ -91,6 +92,7 @@ function buildExcelRekapRow(t: RekapItem, index: number) {
     jangkaWaktu: "4 Bulan",
     tanggalJatuhTempo: t.tanggalJatuhTempo,
     kelolaan: t.kantor,
+    penaksir: t.petugasPenaksir || "-",
     keterangan: t.keteranganGadai || "Baru",
     keteranganBarang,
     karat: karatList,
@@ -153,6 +155,7 @@ function escapeCsvCell(value: string | number): string {
 export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
   const [search, setSearch] = useState("");
   const [filterKantor, setFilterKantor] = useState("ALL");
+  const [filterPenaksir, setFilterPenaksir] = useState("ALL");
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterPeriode, setFilterPeriode] = useState("ALL");
   const [sortBy, setSortBy] = useState<SortOption>("TERBARU");
@@ -162,23 +165,29 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
     new Set(transaksis.map((t) => extractPeriodeBulan(t.tanggalAkad)).filter(Boolean))
   ).sort((a, b) => parseIndoDateMs(`01 ${b}`) - parseIndoDateMs(`01 ${a}`));
 
+  const availablePenaksirs = Array.from(
+    new Set(transaksis.map((t) => t.petugasPenaksir).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b, "id"));
+
   const filtered = transaksis.filter((t) => {
     const q = search.toLowerCase();
     const matchSearch =
       search === "" ||
       t.nama.toLowerCase().includes(q) ||
       t.sbr.toLowerCase().includes(q) ||
+      (t.petugasPenaksir && t.petugasPenaksir.toLowerCase().includes(q)) ||
       (t.noAkad && t.noAkad.toLowerCase().includes(q)) ||
       (t.noSbg && t.noSbg.toLowerCase().includes(q)) ||
       (t.noKontrak && t.noKontrak.toLowerCase().includes(q)) ||
       (t.cif && t.cif.toLowerCase().includes(q));
 
     const matchKantor = filterKantor === "ALL" || t.kantor === filterKantor;
+    const matchPenaksir = filterPenaksir === "ALL" || t.petugasPenaksir === filterPenaksir;
     const matchStatus = filterStatus === "ALL" || getRekapStatusLunas(t.status) === filterStatus;
     const matchPeriode =
       filterPeriode === "ALL" || extractPeriodeBulan(t.tanggalAkad) === filterPeriode;
 
-    return matchSearch && matchKantor && matchStatus && matchPeriode;
+    return matchSearch && matchKantor && matchPenaksir && matchStatus && matchPeriode;
   });
 
   const sorted = [...filtered].sort((a, b) => {
@@ -219,6 +228,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
         r.jangkaWaktu,
         r.tanggalJatuhTempo,
         r.kelolaan,
+        r.penaksir,
         r.keterangan,
         r.keteranganBarang,
         r.karat,
@@ -303,12 +313,12 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
         </div>
 
         {/* Filter Ribbon */}
-        <div className="bg-white p-4 rounded-2xl border border-[#E1E5E2] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="bg-white p-4 rounded-2xl border border-[#E1E5E2] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="relative sm:col-span-2 lg:col-span-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6B65]" />
             <input
               type="text"
-              placeholder="Cari Nasabah, SBR, No. Akad..."
+              placeholder="Cari Nasabah, Penaksir, SBR..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full h-10 pl-9 pr-3 rounded-xl border border-[#E1E5E2] bg-white text-xs text-[#1B2420] focus:outline-none focus:border-[#0B5D3B]"
@@ -347,6 +357,21 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
 
           <div>
             <select
+              value={filterPenaksir}
+              onChange={(e) => setFilterPenaksir(e.target.value)}
+              className="w-full h-10 px-3 rounded-xl border border-[#E1E5E2] bg-white text-xs font-semibold text-[#1B2420] focus:outline-none focus:border-[#0B5D3B]"
+            >
+              <option value="ALL">Semua Penaksir</option>
+              {availablePenaksirs.map((penaksir) => (
+                <option key={penaksir} value={penaksir}>
+                  {penaksir}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               className="w-full h-10 px-3 rounded-xl border border-[#E1E5E2] bg-white text-xs font-semibold text-[#1B2420] focus:outline-none focus:border-[#0B5D3B]"
@@ -377,7 +402,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
           <div className="px-4 py-3 border-b border-[#E1E5E2] bg-[#F6F7F5]/60 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] font-semibold text-[#5F6B65]">
               Menampilkan <b className="text-[#1B2420]">{filtered.length}</b> berkas{" "}
-              {viewMode === "lengkap" ? "· Format Lengkap 20 Kolom Excel (db gadai)" : "· Tampilan Ringkas"}
+              {viewMode === "lengkap" ? "· Format Lengkap 21 Kolom Excel (db gadai)" : "· Tampilan Ringkas"}
             </p>
             <div className="inline-flex rounded-xl border border-[#E1E5E2] bg-white p-0.5">
               <button
@@ -400,7 +425,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
                     : "text-[#5F6B65] hover:text-[#1B2420]"
                 }`}
               >
-                Lengkap (20 Kolom Excel)
+                Lengkap (21 Kolom Excel)
               </button>
             </div>
           </div>
@@ -412,6 +437,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
                   <tr>
                     <th className="p-3">No. SBR</th>
                     <th className="p-3">Nasabah (CIF)</th>
+                    <th className="p-3">Penaksir</th>
                     <th className="p-3">No. Akad &amp; SBG</th>
                     <th className="p-3">Akad &amp; Jatuh Tempo</th>
                     <th className="p-3 text-right">Berat (g)</th>
@@ -430,6 +456,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
                         <p className="font-bold text-[#1B2420]">{t.nama}</p>
                         <p className="text-[11px] text-[#5F6B65]">{t.cif || "CIF-New"}</p>
                       </td>
+                      <td className="p-3 font-semibold text-[#1B2420]">{t.petugasPenaksir || "-"}</td>
                       <td className="p-3 font-mono">
                         <p className="font-semibold text-[#1B2420]">{t.noAkad || "-"}</p>
                         <p className="text-[11px] text-[#5F6B65]">{t.noSbg || "-"}</p>
@@ -495,6 +522,7 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
                         <td className="px-3 py-2.5 text-center text-[#5F6B65]">{r.jangkaWaktu}</td>
                         <td className="px-3 py-2.5 font-bold text-[#C62828]">{r.tanggalJatuhTempo}</td>
                         <td className="px-3 py-2.5 text-[#1B2420]">{r.kelolaan}</td>
+                        <td className="px-3 py-2.5 font-semibold text-[#1B2420]">{r.penaksir}</td>
                         <td className="px-3 py-2.5 uppercase font-semibold text-[#084530]">{r.keterangan}</td>
                         <td className="px-3 py-2.5 max-w-[240px] truncate text-[#1B2420]" title={r.keteranganBarang}>
                           {r.keteranganBarang}

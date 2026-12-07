@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { AppShell } from "@/components/shared/app-shell";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat } from "@/lib/formatters";
+import { exportNodeToPdf, type PdfPageSpec } from "@/lib/pdf-export";
 import { CetakStikerView } from "./cetak-stiker-view";
 import { CetakHitcepView } from "./cetak-hitcep-view";
 import {
@@ -14,6 +15,7 @@ import {
   Tag,
   Receipt,
   FileSpreadsheet,
+  FileDown,
   ArrowLeft,
   AlertTriangle,
   SlidersHorizontal,
@@ -56,6 +58,9 @@ export function CetakClient({
     Object.fromEntries(ISIAN_SBR.map((f) => [f.k, { l: f.l, t: f.t, f: f.f }]))
   );
   const sbrCanvasRef = useRef<HTMLDivElement | null>(null);
+  const stikerCanvasRef = useRef<HTMLDivElement | null>(null);
+  const notaCanvasRef = useRef<HTMLDivElement | null>(null);
+  const hitcepCanvasRef = useRef<HTMLDivElement | null>(null);
   const [printError, setPrintError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -238,8 +243,63 @@ export function CetakClient({
     e.target.value = "";
   };
   const [printing, setPrinting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const currentTx = txList.find((t) => t.sbr === selectedSbr) || txList[0];
+
+  const getPdfTarget = (): { node: HTMLDivElement | null; page: PdfPageSpec } => {
+    switch (activeDoc) {
+      case "SBR":
+        return {
+          node: sbrCanvasRef.current,
+          page: { mode: "exact", orientation: "landscape", widthMm: 248, heightMm: 158 },
+        };
+      case "STIKER":
+        return {
+          node: stikerCanvasRef.current,
+          page: { mode: "fit-page", orientation: "portrait", format: "a5", marginMm: 10 },
+        };
+      case "NOTA":
+        return {
+          node: notaCanvasRef.current,
+          page:
+            notaSize === "a5"
+              ? { mode: "fit-page", orientation: "landscape", format: "a5", marginMm: 8 }
+              : { mode: "receipt", widthMm: notaSize === "80mm" ? 80 : 58, marginMm: 2 },
+        };
+      case "HITCEP":
+        return {
+          node: hitcepCanvasRef.current,
+          page: { mode: "fit-page", orientation: "portrait", format: "a4", marginMm: 10 },
+        };
+    }
+  };
+
+  const handleExportPdf = async () => {
+    if (!currentTx) return;
+    setPrintError(null);
+    setExportingPdf(true);
+    try {
+      // Wait 2 animation frames so any active calibration borders are hidden cleanly before capture
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
+      const { node, page } = getPdfTarget();
+      if (!node) {
+        setPrintError("Area dokumen belum siap untuk diekspor ke PDF.");
+        return;
+      }
+      await exportNodeToPdf(node, {
+        filename: `${activeDoc}-${currentTx.sbr}.pdf`,
+        page,
+      });
+    } catch (err) {
+      console.error("Gagal mengekspor PDF:", err);
+      setPrintError("Gagal mengekspor dokumen ke file PDF.");
+    } finally {
+      setExportingPdf(false);
+    }
+  };
 
   const handlePrint = async () => {
     if (!currentTx) return;
@@ -306,11 +366,21 @@ export function CetakClient({
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={exportingPdf || printing}
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#0B5D3B] bg-white hover:bg-[#E6F2EC] text-[#084530] font-bold text-xs shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <FileDown className="w-4 h-4 stroke-[2.2]" />
+              {exportingPdf ? "Membuat PDF..." : "Ekspor PDF"}
+            </button>
             <button
               type="button"
               disabled={
                 printing ||
+                exportingPdf ||
                 (currentTx.status !== "Disetujui Pemutus" &&
                   currentTx.status !== "Siap Cetak" &&
                   currentTx.status !== "Tercetak")
@@ -665,14 +735,15 @@ export function CetakClient({
                 )}
                 {ISIAN_SBR.map((f) => {
                   const pos = sbrLayout[f.k] || { l: f.l, t: f.t, f: f.f };
-                  const isSel = editLayout && selectedFieldKey === f.k;
-                  const isHov = editLayout && hoveredFieldKey === f.k;
+                  const showCalibration = editLayout && !exportingPdf;
+                  const isSel = showCalibration && selectedFieldKey === f.k;
+                  const isHov = showCalibration && hoveredFieldKey === f.k;
                   return (
                     <span
                       key={f.k}
-                      title={editLayout ? f.label : undefined}
-                      onMouseEnter={() => editLayout && setHoveredFieldKey(f.k)}
-                      onMouseLeave={() => editLayout && setHoveredFieldKey((cur) => (cur === f.k ? null : cur))}
+                      title={showCalibration ? f.label : undefined}
+                      onMouseEnter={() => showCalibration && setHoveredFieldKey(f.k)}
+                      onMouseLeave={() => showCalibration && setHoveredFieldKey((cur) => (cur === f.k ? null : cur))}
                       onMouseDown={(e) => handleStartDrag(f.k, e)}
                       style={{
                         left: `${pos.l}%`,
@@ -681,7 +752,7 @@ export function CetakClient({
                         fontSize: `${(pos.f * globalFontScale).toFixed(3)}em`,
                       }}
                       className={`absolute font-bold text-black font-sans transition-all ${
-                        editLayout
+                        showCalibration
                           ? isSel
                             ? "cursor-move ring-2 ring-[#0B5D3B] bg-[#E6F2EC]/90 rounded px-1 py-0.5 z-20"
                             : isHov
@@ -710,7 +781,11 @@ export function CetakClient({
           </div>
         )}
 
-        {activeDoc === "STIKER" && <CetakStikerView currentTx={currentTx} />}
+        {activeDoc === "STIKER" && (
+          <div ref={stikerCanvasRef} className="max-w-md mx-auto bg-white">
+            <CetakStikerView currentTx={currentTx} />
+          </div>
+        )}
 
         {activeDoc === "NOTA" && (
           <div className="space-y-3 print:space-y-0">
@@ -743,6 +818,7 @@ export function CetakClient({
             </div>
 
           <div
+            ref={notaCanvasRef}
             className={`mx-auto bg-white font-mono print:mx-0 print:rounded-none ${
               notaSize === "80mm"
                 ? "w-[76mm] p-3 border border-[#E1E5E2] rounded-xl space-y-2 text-[10px] print:w-[76mm] print:p-1 print:border-0"
@@ -862,7 +938,11 @@ export function CetakClient({
           </div>
         )}
 
-        {activeDoc === "HITCEP" && <CetakHitcepView currentTx={currentTx} />}
+        {activeDoc === "HITCEP" && (
+          <div ref={hitcepCanvasRef} className="bg-white">
+            <CetakHitcepView currentTx={currentTx} />
+          </div>
+        )}
       </div>
     </AppShell>
   );
