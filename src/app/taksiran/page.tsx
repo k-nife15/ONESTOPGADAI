@@ -13,7 +13,7 @@ export default async function TaksiranPage({
 }: {
   searchParams: Promise<{ cif?: string }>;
 }) {
-  await requirePageSession();
+  const session = await requirePageSession();
   const { cif: targetCif } = await searchParams;
 
   const [nasabahs, existingSbrRows, pendingConfirm, stleConfig] = await Promise.all([
@@ -53,7 +53,10 @@ export default async function TaksiranPage({
       select: { sbr: true },
     }),
     prisma.transaksiRahn.findMany({
-      where: { status: "Disetujui Pemutus" },
+      where: {
+        status: "Disetujui Pemutus",
+        ...(session.role === "PENAKSIR" ? { kantor: session.branch } : {}),
+      },
       select: {
         sbr: true,
         nama: true,

@@ -397,13 +397,20 @@ export function UsersClient({
               </div>
               <div>
                 <label className="block font-bold text-[#1B2420] mb-1">Kantor Cabang *</label>
-                <input
-                  type="text"
-                  required
+                <select
                   value={editBranch}
                   onChange={(e) => setEditBranch(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg border border-[#E1E5E2] focus:outline-none focus:border-[#0B5D3B]"
-                />
+                  className="w-full h-9 px-3 rounded-lg border border-[#E1E5E2] bg-white font-bold focus:outline-none focus:border-[#0B5D3B]"
+                >
+                  {!CABANG_KANTOR.includes(editBranch as (typeof CABANG_KANTOR)[number]) && editBranch && (
+                    <option value={editBranch}>{editBranch} (Lama)</option>
+                  )}
+                  {CABANG_KANTOR.map((cabang) => (
+                    <option key={cabang} value={cabang}>
+                      {cabang}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button

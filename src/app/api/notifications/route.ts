@@ -33,14 +33,13 @@ function mapStatusToAction(status: string): { href: string; label: string } {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   const auth = await requireSession();
   if (!auth.ok) return auth.response;
   try {
-    const { searchParams } = new URL(request.url);
-    const role = searchParams.get("role") || "PENAKSIR";
-    const branch = searchParams.get("branch") || "";
-    const userName = searchParams.get("userName") || "";
+    const role = auth.user.role;
+    const branch = auth.user.branch;
+    const userName = auth.user.name;
 
     let statusFilter: string[];
     let orderBy: { createdAt?: "asc" | "desc"; updatedAt?: "asc" | "desc" } = {

@@ -237,6 +237,13 @@ export async function DELETE(request: Request) {
       );
     }
 
+    if (auth.user.role === "PENAKSIR" && tx.kantor !== auth.user.branch) {
+      return NextResponse.json(
+        { success: false, error: "Anda tidak berwenang menghapus berkas milik kantor lain." },
+        { status: 403 }
+      );
+    }
+
     // Hanya Draft yang dapat dihapus secara permanen
     if (tx.status !== "Draft") {
       return NextResponse.json(
@@ -291,6 +298,13 @@ export async function PATCH(request: Request) {
       return NextResponse.json(
         { success: false, error: "Transaksi tidak ditemukan." },
         { status: 404 }
+      );
+    }
+
+    if (auth.user.role === "PENAKSIR" && tx.kantor !== auth.user.branch) {
+      return NextResponse.json(
+        { success: false, error: "Anda tidak berwenang memproses berkas milik kantor lain." },
+        { status: 403 }
       );
     }
 
