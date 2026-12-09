@@ -865,9 +865,18 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
 
                 let actionHref = "/monitoring";
                 let actionLabel = "Detail";
-                if (tx.status === "Menunggu Pemutus") {
+                if (
+                  tx.status === "Menunggu Pemutus" &&
+                  (user?.role === "PEMUTUS" || user?.role === "ADMIN_IT")
+                ) {
                   actionHref = "/pemutus";
                   actionLabel = "Periksa & Setujui";
+                } else if (
+                  tx.status === "Menunggu Back Office" &&
+                  (user?.role === "BACK_OFFICE" || user?.role === "ADMIN_IT")
+                ) {
+                  actionHref = "/backoffice";
+                  actionLabel = "Registrasi";
                 } else if (tx.status === "Siap Cetak" || tx.status === "Tercetak") {
                   actionHref = `/cetak?sbr=${encodeURIComponent(tx.sbr)}`;
                   actionLabel = "Cetak";

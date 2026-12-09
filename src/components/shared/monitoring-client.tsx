@@ -439,12 +439,14 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
             <RefreshCw className={`w-3.5 h-3.5 text-[#0B5D3B] ${isRefreshing ? "animate-spin" : ""}`} />
             Segarkan
           </button>
-          <Link
-            href="/taksiran"
-            className="h-9 px-4 rounded-xl bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
-          >
-            + Input Transaksi Baru
-          </Link>
+          {(user?.role === "PENAKSIR" || user?.role === "ADMIN_IT") && (
+            <Link
+              href="/taksiran"
+              className="h-9 px-4 rounded-xl bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+            >
+              Input Transaksi Baru
+            </Link>
+          )}
         </div>
       </div>
 
@@ -769,11 +771,13 @@ export function MonitoringClient({ initialTransaksi }: { initialTransaksi: Monit
                           {/* Tombol Buka / Detail */}
                           <Link
                             href={
-                              t.status === "Siap Cetak" || t.status === "Tercetak"
+                              t.status === "Siap Cetak" || t.status === "Tercetak" || t.status === "Lunas"
                                 ? `/cetak?sbr=${encodeURIComponent(t.sbr)}`
-                                : t.status === "Menunggu Pemutus"
+                                : t.status === "Menunggu Pemutus" &&
+                                  (user?.role === "PEMUTUS" || user?.role === "ADMIN_IT")
                                 ? "/pemutus"
-                                : t.status === "Menunggu Back Office"
+                                : t.status === "Menunggu Back Office" &&
+                                  (user?.role === "BACK_OFFICE" || user?.role === "ADMIN_IT")
                                 ? "/backoffice"
                                 : "/dashboard"
                             }

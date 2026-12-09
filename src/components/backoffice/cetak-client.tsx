@@ -376,10 +376,12 @@ export function CetakClient({
         <div className="p-8 text-center bg-white rounded-2xl border border-[#E1E5E2]">
           <p className="text-sm text-[#5F6B65]">Belum ada data transaksi yang dapat dicetak.</p>
           <Link
-            href="/taksiran"
+            href={user?.role === "PENAKSIR" || user?.role === "ADMIN_IT" ? "/taksiran" : "/dashboard"}
             className="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-[#0B5D3B] text-white text-xs font-bold rounded-lg"
           >
-            Buat Taksiran Baru
+            {user?.role === "PENAKSIR" || user?.role === "ADMIN_IT"
+              ? "Buat Taksiran Baru"
+              : "Kembali ke Dashboard"}
           </Link>
         </div>
       </AppShell>

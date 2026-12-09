@@ -14,14 +14,20 @@ export interface NotificationItem {
   label: string;
 }
 
-function mapStatusToAction(status: string): { href: string; label: string } {
+function mapStatusToAction(status: string, role: string): { href: string; label: string } {
   switch (status) {
     case "Menunggu Pemutus":
-      return { href: "/pemutus", label: "Perlu Persetujuan Pemutus" };
+      return {
+        href: role === "PEMUTUS" || role === "ADMIN_IT" ? "/pemutus" : "/monitoring",
+        label: "Perlu Persetujuan Pemutus",
+      };
     case "Disetujui Pemutus":
       return { href: "/monitoring", label: "Disetujui — Cetak SBR & TTD Nasabah" };
     case "Menunggu Back Office":
-      return { href: "/backoffice", label: "Perlu Input No. Akad, SBG & Kontrak" };
+      return {
+        href: role === "BACK_OFFICE" || role === "ADMIN_IT" ? "/backoffice" : "/monitoring",
+        label: "Perlu Input No. Akad, SBG & Kontrak",
+      };
     case "Siap Cetak":
       return { href: "/monitoring", label: "No. Akad/SBG Terbit — Catat di SBR" };
     case "Draft":
@@ -86,7 +92,7 @@ export async function GET() {
     });
 
     const items: NotificationItem[] = rows.map((row) => {
-      const action = mapStatusToAction(row.status);
+      const action = mapStatusToAction(row.status, role);
       return {
         ...row,
         href: action.href,
