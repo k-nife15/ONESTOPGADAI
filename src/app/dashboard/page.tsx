@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function DashboardPage() {
-  await requirePageSession();
+  const session = await requirePageSession();
   const transaksiList = await prisma.transaksiRahn.findMany({
+    where: session.role === "PENAKSIR" ? { kantor: session.branch } : undefined,
     include: { barang: true },
     orderBy: { createdAt: "desc" },
   });

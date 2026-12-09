@@ -11,24 +11,25 @@ export default async function CetakPage({
 }: {
   searchParams: Promise<{ sbr?: string }>;
 }) {
-  await requirePageSession();
+  const session = await requirePageSession();
   const { sbr: targetSbr } = await searchParams;
+  const branchScope = session.role === "PENAKSIR" ? { kantor: session.branch } : {};
 
   const [activeRows, archiveRows, targetRow] = await Promise.all([
     prisma.transaksiRahn.findMany({
-      where: { status: { in: ["Disetujui Pemutus", "Siap Cetak"] } },
+      where: { status: { in: ["Disetujui Pemutus", "Siap Cetak"] }, ...branchScope },
       include: { barang: true, nasabah: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.transaksiRahn.findMany({
-      where: { status: { in: ["Tercetak", "Lunas"] } },
+      where: { status: { in: ["Tercetak", "Lunas"] }, ...branchScope },
       include: { barang: true, nasabah: true },
       orderBy: { createdAt: "desc" },
       take: 100,
     }),
     targetSbr
-      ? prisma.transaksiRahn.findUnique({
-          where: { sbr: targetSbr },
+      ? prisma.transaksiRahn.findFirst({
+          where: { sbr: targetSbr, ...branchScope },
           include: { barang: true, nasabah: true },
         })
       : Promise.resolve(null),

@@ -66,6 +66,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (branch && dbUser.branch && branch !== dbUser.branch) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Akun Anda terdaftar di ${dbUser.branch}. Silakan pilih unit kerja tersebut saat login.`,
+        },
+        { status: 403 }
+      );
+    }
+
     await prisma.user.update({
       where: { id: dbUser.id },
       data: { lastSeenAt: new Date() },

@@ -10,9 +10,10 @@ export const revalidate = 0;
 const REKAP_BOOKED_STATUSES = ["Siap Cetak", "Tercetak", "Lunas", "Lelang"];
 
 export default async function RekapPage() {
-  await requirePageSession();
+  const session = await requirePageSession();
   const transaksis = await prisma.transaksiRahn.findMany({
     where: {
+      ...(session.role === "PENAKSIR" ? { kantor: session.branch } : {}),
       status: { in: REKAP_BOOKED_STATUSES },
       AND: [
         { noAkad: { not: null } },

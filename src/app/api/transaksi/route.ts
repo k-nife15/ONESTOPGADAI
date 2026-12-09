@@ -21,6 +21,7 @@ export async function GET() {
   if (!auth.ok) return auth.response;
   try {
     const transaksis = await prisma.transaksiRahn.findMany({
+      where: auth.user.role === "PENAKSIR" ? { kantor: auth.user.branch } : undefined,
       include: { barang: true },
       orderBy: { createdAt: "desc" },
     });
@@ -53,8 +54,6 @@ export async function POST(request: Request) {
       tanggalAkad,
       tanggalJatuhTempo,
       keteranganGadai,
-      kantor,
-      petugasPenaksir,
       catatan,
       status,
       akadAsal,
@@ -167,8 +166,8 @@ export async function POST(request: Request) {
           tanggalJatuhTempo,
           keteranganGadai: keteranganGadai || "Baru",
           akadAsal: akadAsal || null,
-          kantor: kantor || auth.user.branch || "Kantor Pusat Ponorogo",
-          petugasPenaksir: petugasPenaksir || auth.user.name || "Ahmad Hidayat",
+          kantor: auth.user.branch || "Kantor Pusat Ponorogo",
+          petugasPenaksir: auth.user.name || "Ahmad Hidayat",
           status: targetStatus,
           catatan: serverCatatan,
         },
@@ -191,8 +190,8 @@ export async function POST(request: Request) {
 
       await tx.auditLog.create({
         data: {
-          user: petugasPenaksir || "Ahmad Hidayat",
-          role: "PENAKSIR",
+          user: auth.user.name || "Ahmad Hidayat",
+          role: auth.user.role || "PENAKSIR",
           action: "Pengajuan Transaksi",
           refId: created.sbr,
           notes: `Pengajuan gadai baru ${created.sbr} sebesar ${fmtRpNumber(marhunBih)} atas nasabah ${nama}`,
