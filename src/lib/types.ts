@@ -2,8 +2,12 @@ export type UserRole = "PENAKSIR" | "PEMUTUS" | "BACK_OFFICE" | "ADMIN_IT";
 
 export const CABANG_KANTOR = [
   "Kantor Pusat Ponorogo",
-  "Kantor Kas Pasar Legi",
-  "Kantor Cabang Somoroto",
+  "Kantor Kas Sumoroto",
+  "Kantor Kas Balong",
+  "Kantor Kas Pulung",
+  "Kantor Kas Magetan",
+  "Kantor Kas Trenggalek",
+  "Kantor Kas Dolopo",
 ] as const;
 
 export interface User {
