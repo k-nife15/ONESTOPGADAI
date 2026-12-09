@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { DoubleConfirmModal } from "@/components/shared/double-confirm-modal";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -78,6 +79,11 @@ export function BackOfficeClient({
 }) {
   const { user } = useAuth();
   const [transaksis, setTransaksis] = useState<TransaksiBO[]>(initialTransaksis);
+  const [prevInitial, setPrevInitial] = useState(initialTransaksis);
+  if (initialTransaksis !== prevInitial) {
+    setPrevInitial(initialTransaksis);
+    setTransaksis(initialTransaksis);
+  }
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"Antrean" | "Aktif" | "Semua">("Antrean");
 
@@ -363,12 +369,15 @@ export function BackOfficeClient({
             </p>
           </div>
 
-          <Link
-            href="/rekap"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E1E5E2] bg-white hover:bg-[#F6F7F5] text-xs font-bold text-[#1B2420] transition-colors"
-          >
-            <Building2 className="w-4 h-4 text-[#0B5D3B]" /> Rekap Buku Besar Gadai
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <RefreshButton />
+            <Link
+              href="/rekap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E1E5E2] bg-white hover:bg-[#F6F7F5] text-xs font-bold text-[#1B2420] transition-colors"
+            >
+              <Building2 className="w-4 h-4 text-[#0B5D3B]" /> Rekap Data Gadai
+            </Link>
+          </div>
         </div>
 
         {/* Feedback Alert */}

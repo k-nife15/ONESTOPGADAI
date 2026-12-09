@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { DoubleConfirmModal } from "@/components/shared/double-confirm-modal";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat } from "@/lib/formatters";
@@ -68,6 +69,11 @@ export function PemutusClient({
 }) {
   const { user } = useAuth();
   const [transaksis, setTransaksis] = useState<TransaksiPending[]>(initialTransaksis);
+  const [prevInitial, setPrevInitial] = useState(initialTransaksis);
+  if (initialTransaksis !== prevInitial) {
+    setPrevInitial(initialTransaksis);
+    setTransaksis(initialTransaksis);
+  }
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"Menunggu" | "Disetujui" | "Semua">("Menunggu");
 
@@ -372,17 +378,20 @@ export function PemutusClient({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#F6F7F5] px-4 py-2.5 rounded-xl border border-[#E1E5E2] shrink-0">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5F6B65]">Total Taksiran Menunggu</p>
-              <p className="text-sm font-extrabold text-[#0B5D3B] num">{fmtRp(totalNilaiTaksiranPending)}</p>
-            </div>
-            <div className="h-7 w-px bg-[#E1E5E2]" />
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5F6B65]">Wewenang Berkas Aktif</p>
-              <p className="text-xs font-bold text-[#C9A227]">
-                {activeTx ? tentukanWewenangPemutus(activeTx.marhunBih) : "Belum Dipilih"}
-              </p>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <RefreshButton />
+            <div className="flex items-center gap-4 bg-[#F6F7F5] px-4 py-2.5 rounded-xl border border-[#E1E5E2]">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#5F6B65]">Total Taksiran Menunggu</p>
+                <p className="text-sm font-extrabold text-[#0B5D3B] num">{fmtRp(totalNilaiTaksiranPending)}</p>
+              </div>
+              <div className="h-7 w-px bg-[#E1E5E2]" />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#5F6B65]">Wewenang Berkas Aktif</p>
+                <p className="text-xs font-bold text-[#C9A227]">
+                  {activeTx ? tentukanWewenangPemutus(activeTx.marhunBih) : "Belum Dipilih"}
+                </p>
+              </div>
             </div>
           </div>
         </div>

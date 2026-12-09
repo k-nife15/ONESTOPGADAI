@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { fmtRp, fmtBerat, parseDateIndoOrIso } from "@/lib/formatters";
 import { CABANG_KANTOR } from "@/lib/types";
 import {
@@ -247,7 +248,8 @@ export function RekapClient({ transaksis }: { transaksis: RekapItem[] }) {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <RefreshButton className="h-10" />
             <button
               type="button"
               onClick={handleExportCSV}

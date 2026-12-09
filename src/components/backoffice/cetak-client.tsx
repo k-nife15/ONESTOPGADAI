@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat } from "@/lib/formatters";
 import { exportNodeToPdf, type PdfPageSpec } from "@/lib/pdf-export";
@@ -42,6 +43,11 @@ export function CetakClient({
 }) {
   const { user } = useAuth();
   const [txList, setTxList] = useState<TransaksiCetakData[]>(transaksis);
+  const [prevTransaksis, setPrevTransaksis] = useState(transaksis);
+  if (transaksis !== prevTransaksis) {
+    setPrevTransaksis(transaksis);
+    setTxList(transaksis);
+  }
   const [selectedSbr, setSelectedSbr] = useState<string>(
     defaultSbr || transaksis[0]?.sbr || ""
   );
@@ -400,6 +406,7 @@ export function CetakClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <RefreshButton />
             <button
               type="button"
               disabled={exportingPdf || printing}

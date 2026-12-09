@@ -16,6 +16,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, fmtBerat, parseDateIndoOrIso } from "@/lib/formatters";
 import {
@@ -370,6 +371,7 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
           Portofolio &amp; Antrean Hari Ini
         </h2>
         <div className="flex items-center gap-3">
+          <RefreshButton />
           {(user?.role === "PENAKSIR" || user?.role === "ADMIN_IT") && (
             <Link
               href="/taksiran"

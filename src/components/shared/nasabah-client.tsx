@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
+import { RefreshButton } from "@/components/shared/refresh-button";
 import { useAuth } from "@/lib/auth-context";
 import { fmtRp, formatNoWaLocal } from "@/lib/formatters";
 import {
@@ -234,6 +235,15 @@ export function NasabahClient({ initialNasabah }: { initialNasabah: NasabahWithT
           Master Data Nasabah (CIF)
         </h2>
         <div className="flex items-center gap-3">
+          <RefreshButton
+            onRefresh={async () => {
+              const res = await fetch("/api/nasabah", { cache: "no-store" });
+              const data = await res.json().catch(() => null);
+              if (data?.success && Array.isArray(data.data)) {
+                setNasabahList(data.data);
+              }
+            }}
+          />
           {canEditNasabah && (
             <button
               type="button"
