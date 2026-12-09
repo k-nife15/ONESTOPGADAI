@@ -1,4 +1,4 @@
-export type UserRole = "PENAKSIR" | "PEMUTUS" | "BACK_OFFICE" | "ADMIN_IT";
+export type UserRole = "PENAKSIR" | "PEMUTUS" | "BACK_OFFICE" | "ADMIN_IT" | "VIEWER";
 
 export const CABANG_KANTOR = [
   "Kantor Pusat Ponorogo",

@@ -29,7 +29,7 @@ export default async function RekapPage() {
 
   return (
     <RoleGate
-      allowedRoles={["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"]}
+      allowedRoles={["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"]}
       pageTitle="Rekap Buku Besar Gadai"
     >
       <RekapClient transaksis={transaksis} />

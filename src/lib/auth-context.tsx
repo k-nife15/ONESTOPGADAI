@@ -50,6 +50,15 @@ export const DEMO_USERS: Record<UserRole, ActiveUser> = {
     initials: "SW",
     branch: "Kantor Pusat Ponorogo",
   },
+  VIEWER: {
+    id: "u-viewer",
+    username: "viewer.pantau",
+    name: "Pemantau Operasional",
+    role: "VIEWER",
+    roleLabel: "Pemantau (Read-Only)",
+    initials: "PO",
+    branch: "Kantor Pusat Ponorogo",
+  },
 };
 
 interface AuthContextType {
@@ -71,6 +80,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
   PEMUTUS: "Pemutus (Checker 1)",
   BACK_OFFICE: "Back Office (Checker 2)",
   ADMIN_IT: "Admin IT / Governance",
+  VIEWER: "Pemantau (Read-Only)",
 };
 
 function makeInitials(name: string): string {

@@ -9,7 +9,7 @@ export default async function ProfilPage() {
   await requirePageSession();
   return (
     <RoleGate
-      allowedRoles={["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"]}
+      allowedRoles={["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"]}
       pageTitle="Pengaturan Profil & Sandi"
     >
       <ProfilClient />

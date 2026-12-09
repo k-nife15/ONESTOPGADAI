@@ -40,14 +40,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "Dashboard Operasional",
     href: "/dashboard",
     icon: LayoutDashboard,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
   {
     id: "nasabah",
     label: "Data Nasabah",
     href: "/nasabah",
     icon: Users,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
   {
     id: "taksiran",
@@ -61,7 +61,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Monitoring Transaksi",
     href: "/monitoring",
     icon: ClipboardList,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
   {
     id: "pemutus",
@@ -82,14 +82,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "Studio Cetak Dokumen",
     href: "/cetak",
     icon: Printer,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
   {
     id: "rekap",
     label: "Rekap Data Gadai",
     href: "/rekap",
     icon: BookOpen,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
   {
     id: "users",
@@ -103,14 +103,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "Catatan Aktivitas",
     href: "/audit",
     icon: History,
-    roles: ["ADMIN_IT"],
+    roles: ["ADMIN_IT", "VIEWER"],
   },
   {
     id: "profil",
     label: "Pengaturan Profil & Sandi",
     href: "/profil",
     icon: UserCog,
-    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"],
+    roles: ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"],
   },
 ];
 

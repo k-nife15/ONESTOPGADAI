@@ -412,12 +412,15 @@ export function CetakClient({
               disabled={
                 printing ||
                 exportingPdf ||
+                user?.role === "VIEWER" ||
                 (currentTx.status !== "Disetujui Pemutus" &&
                   currentTx.status !== "Siap Cetak" &&
                   currentTx.status !== "Tercetak")
               }
               title={
-                currentTx.status === "Lunas"
+                user?.role === "VIEWER"
+                  ? "Mode Read-Only: gunakan Simpan PDF untuk mengunduh dokumen"
+                  : currentTx.status === "Lunas"
                   ? "Berkas Lunas hanya dapat diunduh lewat Simpan PDF"
                   : "Cetak dokumen ke printer dan catat status cetak"
               }

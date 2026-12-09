@@ -176,6 +176,7 @@ export function AuditClient({ initialLogs }: { initialLogs: AuditLogItem[] }) {
               <option value="PEMUTUS">PEMUTUS</option>
               <option value="BACK_OFFICE">BACK OFFICE</option>
               <option value="ADMIN_IT">ADMIN IT</option>
+              <option value="VIEWER">VIEWER</option>
               <option value="SYSTEM">SYSTEM</option>
             </select>
           </div>

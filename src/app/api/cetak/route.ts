@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 
 export async function POST(request: Request) {
-  const auth = await requireSession();
+  const auth = await requireSession(["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"]);
   if (!auth.ok) return auth.response;
   try {
     const body = await request.json();

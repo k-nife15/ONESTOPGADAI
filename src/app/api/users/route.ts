@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { requireSession } from "@/lib/session";
 
-const ALLOWED_ROLES = ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT"];
+const ALLOWED_ROLES = ["PENAKSIR", "PEMUTUS", "BACK_OFFICE", "ADMIN_IT", "VIEWER"];
 
 export async function GET() {
   const auth = await requireSession(["ADMIN_IT"]);

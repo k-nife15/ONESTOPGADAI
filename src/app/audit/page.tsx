@@ -14,7 +14,7 @@ export default async function AuditPage() {
   });
 
   return (
-    <RoleGate allowedRoles={["ADMIN_IT"]} pageTitle="Jejak Audit Aktivitas">
+    <RoleGate allowedRoles={["ADMIN_IT", "VIEWER"]} pageTitle="Jejak Audit Aktivitas">
       <AuditClient initialLogs={logs} />
     </RoleGate>
   );

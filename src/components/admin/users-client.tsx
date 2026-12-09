@@ -392,6 +392,7 @@ export function UsersClient({
                   <option value="PEMUTUS">PEMUTUS</option>
                   <option value="BACK_OFFICE">BACK_OFFICE</option>
                   <option value="ADMIN_IT">ADMIN_IT</option>
+                  <option value="VIEWER">VIEWER (Pemantau / Read-Only)</option>
                 </select>
               </div>
               <div>
@@ -525,6 +526,7 @@ export function UsersClient({
                   <option value="PEMUTUS">PEMUTUS</option>
                   <option value="BACK_OFFICE">BACK_OFFICE</option>
                   <option value="ADMIN_IT">ADMIN_IT</option>
+                  <option value="VIEWER">VIEWER (Pemantau / Read-Only)</option>
                 </select>
               </div>
               <div>
