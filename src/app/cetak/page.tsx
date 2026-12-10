@@ -13,7 +13,10 @@ export default async function CetakPage({
 }) {
   const session = await requirePageSession();
   const { sbr: targetSbr } = await searchParams;
-  const branchScope = session.role === "PENAKSIR" ? { kantor: session.branch } : {};
+  const branchScope =
+    session.role === "PENAKSIR"
+      ? { kantor: session.branch, petugasPenaksir: session.name }
+      : {};
 
   const [activeRows, archiveRows, targetRow] = await Promise.all([
     prisma.transaksiRahn.findMany({

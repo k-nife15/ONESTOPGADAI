@@ -9,7 +9,10 @@ export const revalidate = 0;
 export default async function DashboardPage() {
   const session = await requirePageSession();
   const transaksiList = await prisma.transaksiRahn.findMany({
-    where: session.role === "PENAKSIR" ? { kantor: session.branch } : undefined,
+    where:
+      session.role === "PENAKSIR"
+        ? { kantor: session.branch, petugasPenaksir: session.name }
+        : undefined,
     include: { barang: true },
     orderBy: { createdAt: "desc" },
   });

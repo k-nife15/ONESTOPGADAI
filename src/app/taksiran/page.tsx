@@ -55,7 +55,9 @@ export default async function TaksiranPage({
     prisma.transaksiRahn.findMany({
       where: {
         status: "Disetujui Pemutus",
-        ...(session.role === "PENAKSIR" ? { kantor: session.branch } : {}),
+        ...(session.role === "PENAKSIR"
+          ? { kantor: session.branch, petugasPenaksir: session.name }
+          : {}),
       },
       select: {
         sbr: true,

@@ -921,13 +921,24 @@ export function DashboardClient({ initialTransaksi }: DashboardClientProps) {
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
-                        <Link
-                          href={actionHref}
-                          className="h-8 px-3 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
-                        >
-                          {actionLabel}
-                          <ArrowRight className="w-3 h-3" />
-                        </Link>
+                        {actionHref === "/monitoring" ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTx(tx)}
+                            className="h-8 px-3 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
+                          >
+                            {actionLabel}
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        ) : (
+                          <Link
+                            href={actionHref}
+                            className="h-8 px-3 rounded-lg bg-[#0B5D3B] hover:bg-[#084530] text-white text-xs font-bold inline-flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
+                          >
+                            {actionLabel}
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>

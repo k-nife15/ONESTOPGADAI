@@ -21,7 +21,10 @@ export async function GET() {
   if (!auth.ok) return auth.response;
   try {
     const transaksis = await prisma.transaksiRahn.findMany({
-      where: auth.user.role === "PENAKSIR" ? { kantor: auth.user.branch } : undefined,
+      where:
+        auth.user.role === "PENAKSIR"
+          ? { kantor: auth.user.branch, petugasPenaksir: auth.user.name }
+          : undefined,
       include: { barang: true },
       orderBy: { createdAt: "desc" },
     });

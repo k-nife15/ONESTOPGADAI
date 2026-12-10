@@ -13,7 +13,9 @@ export default async function RekapPage() {
   const session = await requirePageSession();
   const transaksis = await prisma.transaksiRahn.findMany({
     where: {
-      ...(session.role === "PENAKSIR" ? { kantor: session.branch } : {}),
+      ...(session.role === "PENAKSIR"
+        ? { kantor: session.branch, petugasPenaksir: session.name }
+        : {}),
       status: { in: REKAP_BOOKED_STATUSES },
       AND: [
         { noAkad: { not: null } },
